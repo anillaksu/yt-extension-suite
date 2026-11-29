@@ -6,6 +6,8 @@
 //   node araclar/urun-senkron.mjs            → yerelde günceller, ne değiştiğini yazar
 //   node araclar/urun-senkron.mjs --kontrol  → hiçbir şey yazmaz; fark varsa çıkış 1
 //   node araclar/urun-senkron.mjs --yayinla  → günceller; değişiklik varsa yalnız bu dosyaları commit + push (CANLIYA ÇIKAR)
+//     Ön koşul: yerel dal origin'deki aynı adlı dalla aynı commit'te. Değilse hiçbir şey yazmadan hata verir
+//     (push, push edilmemiş ilgisiz commit'leri de canlıya çıkarırdı). --kontrol ile birlikte verilirse yayın yapılmaz.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -26,8 +28,23 @@ const URUNLER = {
 
 const arg = new Set(process.argv.slice(2));
 const KONTROL = arg.has("--kontrol");
-const YAYINLA = arg.has("--yayinla");
+const YAYINLA = arg.has("--yayinla") && !KONTROL;
 const degisen = new Set();
+
+const git = (...a) => execFileSync("git", ["-C", KOK, ...a], { encoding: "utf8", windowsHide: true }).trim();
+
+// Yayın ön koşulu, dosyalar yazılmadan önce: dal ucu = origin'deki uç (taze fetch). Böylece push yalnız bu koşunun commit'ini taşır.
+function yayinTabani() {
+  const dal = git("rev-parse", "--abbrev-ref", "HEAD");
+  if (dal === "HEAD") throw new Error("yayın durduruldu: HEAD bir dalda değil (detached); hiçbir şey yazılmadı");
+  git("fetch", "-q", "origin", `refs/heads/${dal}`);
+  const taban = git("rev-parse", "FETCH_HEAD");
+  const [geride, onde] = git("rev-list", "--left-right", "--count", `${taban}...HEAD`).split(/\s+/).map(Number);
+  if (onde) throw new Error(`yayın durduruldu: origin/${dal} dalından önde ${onde} push edilmemiş commit var; --yayinla onları da canlıya çıkarırdı. Hiçbir şey yazılmadı, push yapılmadı.\n${git("log", "--oneline", `${taban}..HEAD`)}\nÖnce bu commit'leri inceleyip ayrıca yayınla ya da başka dala al.`);
+  if (geride) throw new Error(`yayın durduruldu: yerel dal origin/${dal} dalının ${geride} commit gerisinde; önce güncelle (git pull --ff-only). Hiçbir şey yazılmadı, push yapılmadı.`);
+  return { dal, taban };
+}
+const YAYIN = YAYINLA ? yayinTabani() : null;
 
 // Satır sonları LF'ye çevrilerek okunur; yazarken dosyanın kendi biçimi (CRLF/LF) korunur,
 // yoksa git autocrlf'li bir kopyada her tur "değişti" sanılır.
@@ -187,11 +204,14 @@ for (const [slug, v] of Object.entries(veri.urunler)) {
 console.log(degisen.size ? `değişen: ${[...degisen].join(", ")}` : "değişiklik yok");
 if (KONTROL && degisen.size) process.exitCode = 1;
 
-if (YAYINLA && degisen.size) {
-  const git = (...a) => execFileSync("git", ["-C", KOK, ...a], { encoding: "utf8" }).trim();
+if (YAYIN && degisen.size) {
   git("add", "--", ...degisen);
   // Yalnız bu dosyalar: başka hazırlanmış (staged) değişiklik varsa yayına karışmaz
   git("commit", "-q", "-m", `Ürün verisi otomatik güncellendi: ${[...degisen].join(", ")}`, "--", ...degisen);
-  git("push", "-q", "origin", "HEAD");
-  console.log(`yayınlandı: ${git("log", "-1", "--format=%h")}`);
+  const commit = git("rev-parse", "HEAD");
+  // Ön denetimden sonra araya başka commit girmiş olabilir: giden tek commit, tabanın hemen üstündeki olmalı
+  if (git("rev-parse", `${commit}^`) !== YAYIN.taban) throw new Error(`yayın durduruldu: koşu sırasında dala başka commit girdi; push yapılmadı.\n${git("log", "--oneline", `${YAYIN.taban}..${commit}`)}`);
+  // HEAD değil, denetlenen commit gönderilir
+  git("push", "-q", "origin", `${commit}:refs/heads/${YAYIN.dal}`);
+  console.log(`yayınlandı: ${git("log", "-1", "--format=%h", commit)}`);
 }
