@@ -10,6 +10,9 @@
 //     (push, push edilmemiş ilgisiz commit'leri de canlıya çıkarırdı). --kontrol ile birlikte verilirse yayın yapılmaz.
 //     Ön koşul: yazılacak dosyaların hiçbirinde commit'lenmemiş değişiklik yok (commit dosyanın tamamını alır);
 //     sayfa yazılacaksa metin kaynağı i18n.js de temiz. Değilse yine hiçbir şey yazmadan hata verir.
+//     Ön koşul: senkron hedeflerinde yayınlanmayı bekleyen commit'lenmemiş fark yok (ör. bayraksız koşunun çıktısı).
+//     Bu koşunun yazmayacağı kirli hedef şu iki durumda yayını durdurur: yazılacak hiçbir şey yok ya da
+//     o dosyanın commit'teki (HEAD) hali senkrona göre eski. Kendiliğinden yayınlamaz.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -34,7 +37,8 @@ const YAYINLA = arg.has("--yayinla") && !KONTROL;
 const degisen = new Set();
 const yazimlar = []; // yazımlar biriktirilir: hepsi hesaplanıp yayın denetiminden geçmeden dosyaya dokunulmaz
 
-const git = (...a) => execFileSync("git", ["-C", KOK, ...a], { encoding: "utf8", windowsHide: true }).trim();
+const gitHam = (...a) => execFileSync("git", ["-C", KOK, ...a], { windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+const git = (...a) => gitHam(...a).toString("utf8").trim();
 
 // Yayın ön koşulu, dosyalar yazılmadan önce: dal ucu = origin'deki uç (taze fetch). Böylece push yalnız bu koşunun commit'ini taşır.
 function yayinTabani() {
@@ -56,18 +60,37 @@ function temizlikDenetimi(dosyalar) {
   if (kirli) throw new Error(`yayın durduruldu: senkronun kullanacağı dosyalarda commit'lenmemiş değişiklik var; --yayinla onu da canlıya çıkarırdı. Hiçbir şey yazılmadı, push yapılmadı.\n${kirli}\nÖnce bu değişiklikleri incele; commit'leyip ayrıca yayınla ya da kenara al (git stash).`);
 }
 
+// Bayraksız koşu çıktıyı commit'lemeden bırakır; sonraki koşuda dosya "değişmemiş" görünür ama canlıdaki eskidir.
+// Her hedef için "bu içeriği senkron değiştirir miydi?" sorusu saklanır ve commit'teki (HEAD) hale sorulur.
+const hedefler = new Map(); // yol → (HEAD'deki ham içerik) => boolean
+function bekleyenDenetimi() {
+  const bekleyen = [];
+  for (const [yol, eskiMi] of hedefler) {
+    if (degisen.has(yol)) continue; // yazılacak dosyalar temizlikDenetimi'nde
+    const durum = gitHam("status", "--porcelain", "--untracked-files=all", "--", yol).toString("utf8").trimEnd();
+    if (!durum) continue;
+    const committe = git("ls-tree", "--name-only", "HEAD", "--", yol);
+    if (!degisen.size || !committe || eskiMi(gitHam("cat-file", "blob", `HEAD:${yol}`))) bekleyen.push({ yol, durum });
+  }
+  if (bekleyen.length) throw new Error(`yayın durduruldu: senkron hedeflerinde commit'lenmemiş değişiklik bekliyor (ör. --yayinla'sız bir koşunun çıktısı); bu koşu onu yayınlamaz, canlıda eski hali kalırdı. Hiçbir şey yazılmadı, push yapılmadı.\n${bekleyen.map((b) => b.durum).join("\n")}\nÖnce incele (git diff). Sonra ya commit'leyip ayrıca yayınla (git push) ya da kenara alıp (git stash push -u -- ${bekleyen.map((b) => b.yol).join(" ")}) --yayinla'yı yeniden koş: senkron kendi çıktısını yeniden üretip yayınlar.`);
+}
+
 // Satır sonları LF'ye çevrilerek okunur; yazarken dosyanın kendi biçimi (CRLF/LF) korunur,
 // yoksa git autocrlf'li bir kopyada her tur "değişti" sanılır.
-function oku(yol) { return readFileSync(path.join(KOK, yol), "utf8").replace(/\r\n/g, "\n"); }
-function yaz(yol, icerik) {
+const lf = (metin) => metin.replace(/\r\n/g, "\n");
+function oku(yol) { return lf(readFileSync(path.join(KOK, yol), "utf8")); }
+// uret: dosyanın LF'li mevcut içeriğinden (dosya yoksa boş metin) olması gereken içeriği hesaplar
+function yaz(yol, uret) {
   const tam = path.join(KOK, yol);
-  icerik = icerik.replace(/\r\n/g, "\n");
-  if (existsSync(tam)) {
-    const eski = readFileSync(tam, "utf8");
-    if (eski.replace(/\r\n/g, "\n") === icerik) return;
+  const ad = yol.replace(/\\/g, "/");
+  hedefler.set(ad, (ham) => { const metin = lf(ham.toString("utf8")); return lf(uret(metin)) !== metin; });
+  const eski = existsSync(tam) ? readFileSync(tam, "utf8") : null;
+  let icerik = lf(uret(eski === null ? "" : lf(eski)));
+  if (eski !== null) {
+    if (lf(eski) === icerik) return;
     if (eski.includes("\r\n")) icerik = icerik.replace(/\n/g, "\r\n");
   }
-  degisen.add(yol.replace(/\\/g, "/"));
+  degisen.add(ad);
   yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); writeFileSync(tam, icerik, "utf8"); });
 }
 const ozet = (b) => createHash("sha256").update(b).digest("hex");
@@ -137,6 +160,7 @@ for (const [slug, u] of Object.entries(URUNLER)) {
       const hedef = `assets/logos/${slug}.png`;
       const tam = path.join(KOK, hedef);
       const yeni = readFileSync(ikon);
+      hedefler.set(hedef, (ham) => ozet(ham) !== ozet(yeni));
       if (!existsSync(tam) || ozet(readFileSync(tam)) !== ozet(yeni)) {
         degisen.add(hedef);
         yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); copyFileSync(ikon, tam); });
@@ -148,11 +172,10 @@ for (const [slug, u] of Object.entries(URUNLER)) {
 }
 
 // 2) urunler.json (herkese açık özet; anahtar/kimlik içermez)
-yaz("urunler.json", JSON.stringify(veri, null, 2) + "\n");
+yaz("urunler.json", () => JSON.stringify(veri, null, 2) + "\n");
 
 // 3) catalog.js fiyatları (sepet toplamı buradan hesaplanır)
-{
-  const js = oku("catalog.js");
+yaz("catalog.js", (js) => {
   const bas = js.indexOf("const PRODUCTS_DB = ") + "const PRODUCTS_DB = ".length;
   const son = js.indexOf("};", bas) + 1;
   const db = JSON.parse(js.slice(bas, son));
@@ -160,20 +183,19 @@ yaz("urunler.json", JSON.stringify(veri, null, 2) + "\n");
     const v = veri.urunler[kayitDb.slug];
     if (v) { kayitDb.priceTry = v.fiyat.try; kayitDb.priceUsd = v.fiyat.usd; }
   }
-  yaz("catalog.js", js.slice(0, bas) + JSON.stringify(db, null, 2) + js.slice(son));
-}
+  return js.slice(0, bas) + JSON.stringify(db, null, 2) + js.slice(son);
+});
 
 // 4) i18n.js fiyat metinleri (4 dil, her dil kendi yazımıyla)
-{
-  let js = oku("i18n.js");
+yaz("i18n.js", (js) => {
   for (const [slug, u] of Object.entries(URUNLER)) {
     for (const anahtar of u.fiyatAnahtarlari) {
       const satir = new RegExp(`(\\n\\s*${anahtar}:\\s*")([^"\\n]*)(")`, "g");
       js = js.replace(satir, (t, a, metin, c) => a + fiyatiDegistir(metin, veri.urunler[slug].fiyat) + c);
     }
   }
-  yaz("i18n.js", js);
-}
+  return js;
+});
 
 // 5) Sayfalardaki veri alanları + statik metni i18n tr ile eşitle
 //    <x data-urun="slug" data-urun-alan="surum|guncelleme|fiyat">…</x>
@@ -193,22 +215,19 @@ for (const [slug, u] of Object.entries(URUNLER)) {
     if (sozluk[anahtar] !== undefined) sozluk[anahtar] = fiyatiDegistir(sozluk[anahtar], veri.urunler[slug].fiyat);
   }
 }
-for (const s of SAYFALAR) {
-  let html = oku(s);
-  html = html.replace(ALAN, (t, ac, etiket, slug, alan, ic, kapa) => {
-    const v = veri.urunler[slug];
-    const yeni = v && alanIcerigi(v, alan);
-    return yeni == null ? t : ac + yeni + kapa;
-  });
-  html = esitle(html, sozluk).yeni;
-  yaz(s, html);
-}
+const sayfaUret = (html) => esitle(html.replace(ALAN, (t, ac, etiket, slug, alan, ic, kapa) => {
+  const v = veri.urunler[slug];
+  const yeni = v && alanIcerigi(v, alan);
+  return yeni == null ? t : ac + yeni + kapa;
+}), sozluk).yeni;
+for (const s of SAYFALAR) yaz(s, sayfaUret);
 
 // 6) Yazım: yayında önce denetim. Sayfa metni i18n.js'ten geldiği için sayfa yazılacaksa o da temiz olmalı.
 if (YAYIN && degisen.size) {
   const sayfaYazilacak = SAYFALAR.some((s) => degisen.has(s));
   temizlikDenetimi(sayfaYazilacak ? [...new Set([...degisen, "i18n.js"])] : [...degisen]);
 }
+if (YAYIN) bekleyenDenetimi();
 if (!KONTROL) for (const yazim of yazimlar) yazim();
 
 // 7) Rapor + isteğe bağlı yayın
