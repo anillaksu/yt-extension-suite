@@ -8,6 +8,8 @@
 //   node araclar/urun-senkron.mjs --yayinla  → günceller; değişiklik varsa yalnız bu dosyaları commit + push (CANLIYA ÇIKAR)
 //     Ön koşul: yerel dal origin'deki aynı adlı dalla aynı commit'te. Değilse hiçbir şey yazmadan hata verir
 //     (push, push edilmemiş ilgisiz commit'leri de canlıya çıkarırdı). --kontrol ile birlikte verilirse yayın yapılmaz.
+//     Ön koşul: yazılacak dosyaların hiçbirinde commit'lenmemiş değişiklik yok (commit dosyanın tamamını alır);
+//     sayfa yazılacaksa metin kaynağı i18n.js de temiz. Değilse yine hiçbir şey yazmadan hata verir.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -30,6 +32,7 @@ const arg = new Set(process.argv.slice(2));
 const KONTROL = arg.has("--kontrol");
 const YAYINLA = arg.has("--yayinla") && !KONTROL;
 const degisen = new Set();
+const yazimlar = []; // yazımlar biriktirilir: hepsi hesaplanıp yayın denetiminden geçmeden dosyaya dokunulmaz
 
 const git = (...a) => execFileSync("git", ["-C", KOK, ...a], { encoding: "utf8", windowsHide: true }).trim();
 
@@ -46,6 +49,13 @@ function yayinTabani() {
 }
 const YAYIN = YAYINLA ? yayinTabani() : null;
 
+// Yayın commit'i dosyanın çalışma ağacındaki tüm içeriğini alır: elle yapılmış, commit'lenmemiş değişiklik
+// (hazırlanmış ya da izlenmeyen dahil) taşıyan dosyaya yazılırsa o da canlıya çıkardı.
+function temizlikDenetimi(dosyalar) {
+  const kirli = git("status", "--porcelain", "--untracked-files=all", "--", ...dosyalar);
+  if (kirli) throw new Error(`yayın durduruldu: senkronun kullanacağı dosyalarda commit'lenmemiş değişiklik var; --yayinla onu da canlıya çıkarırdı. Hiçbir şey yazılmadı, push yapılmadı.\n${kirli}\nÖnce bu değişiklikleri incele; commit'leyip ayrıca yayınla ya da kenara al (git stash).`);
+}
+
 // Satır sonları LF'ye çevrilerek okunur; yazarken dosyanın kendi biçimi (CRLF/LF) korunur,
 // yoksa git autocrlf'li bir kopyada her tur "değişti" sanılır.
 function oku(yol) { return readFileSync(path.join(KOK, yol), "utf8").replace(/\r\n/g, "\n"); }
@@ -58,7 +68,7 @@ function yaz(yol, icerik) {
     if (eski.includes("\r\n")) icerik = icerik.replace(/\n/g, "\r\n");
   }
   degisen.add(yol.replace(/\\/g, "/"));
-  if (!KONTROL) { mkdirSync(path.dirname(tam), { recursive: true }); writeFileSync(tam, icerik, "utf8"); }
+  yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); writeFileSync(tam, icerik, "utf8"); });
 }
 const ozet = (b) => createHash("sha256").update(b).digest("hex");
 
@@ -129,7 +139,7 @@ for (const [slug, u] of Object.entries(URUNLER)) {
       const yeni = readFileSync(ikon);
       if (!existsSync(tam) || ozet(readFileSync(tam)) !== ozet(yeni)) {
         degisen.add(hedef);
-        if (!KONTROL) { mkdirSync(path.dirname(tam), { recursive: true }); copyFileSync(ikon, tam); }
+        yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); copyFileSync(ikon, tam); });
       }
       kayitUrun.logo = hedef;
     }
@@ -175,15 +185,12 @@ function alanIcerigi(v, alan) {
   if (alan === "notlar") return v.son_notlar ? `<a href="${v.son_notlar.tum_notlar}">Sürüm notları</a>` : null;
   return null;
 }
-// Statik metin eşitlemesi --kontrol'de de hesaplanır (yaz() dosyaya yazmaz, yalnız farkı kaydeder).
-// Sözlük 4. adımdan sonra dosyadan okunur; --kontrol'de i18n.js yazılmadığı için aynı fiyat dönüşümü
-// sözlüğe de uygulanır ki --kontrol, normal koşunun değiştireceği sayfaların aynısını bildirsin.
+// Sözlük dosyadan okunur; i18n.js bu noktada henüz yazılmadığı için 4. adımdaki fiyat dönüşümü
+// sözlüğe de uygulanır: sayfalar yazılacak i18n.js ile aynı metni alır (--kontrol de aynı sayfaları bildirir).
 const sozluk = turkceSozluk();
-if (KONTROL) {
-  for (const [slug, u] of Object.entries(URUNLER)) {
-    for (const anahtar of u.fiyatAnahtarlari) {
-      if (sozluk[anahtar] !== undefined) sozluk[anahtar] = fiyatiDegistir(sozluk[anahtar], veri.urunler[slug].fiyat);
-    }
+for (const [slug, u] of Object.entries(URUNLER)) {
+  for (const anahtar of u.fiyatAnahtarlari) {
+    if (sozluk[anahtar] !== undefined) sozluk[anahtar] = fiyatiDegistir(sozluk[anahtar], veri.urunler[slug].fiyat);
   }
 }
 for (const s of SAYFALAR) {
@@ -197,7 +204,14 @@ for (const s of SAYFALAR) {
   yaz(s, html);
 }
 
-// 6) Rapor + isteğe bağlı yayın
+// 6) Yazım: yayında önce denetim. Sayfa metni i18n.js'ten geldiği için sayfa yazılacaksa o da temiz olmalı.
+if (YAYIN && degisen.size) {
+  const sayfaYazilacak = SAYFALAR.some((s) => degisen.has(s));
+  temizlikDenetimi(sayfaYazilacak ? [...new Set([...degisen, "i18n.js"])] : [...degisen]);
+}
+if (!KONTROL) for (const yazim of yazimlar) yazim();
+
+// 7) Rapor + isteğe bağlı yayın
 for (const [slug, v] of Object.entries(veri.urunler)) {
   console.log(`${slug.padEnd(15)} ${v.surum ? "v" + v.surum : "-"}  ${v.son_guncelleme || "-"}  ${fiyatMetni(v.fiyat)}`);
 }
