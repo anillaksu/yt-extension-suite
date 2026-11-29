@@ -12,6 +12,8 @@ const TRANSLATIONS = {
     s2FootDesc: "Az şey yapan ama onu iyi yapan tarayıcı eklentileri. Verin cihazında kalır, lisansı bir kez alırsın.",
     s2FootYasal: "Yasal",
     s2FootIletisim: "İletişim",
+    s2FootYazilar: "Yazılar · Blog",
+    s2SurumNotlari: "Sürüm notları",
     s2FootHaklar: "© 2026 Anıl Aksu. Tüm hakları saklıdır.",
     s2FootOdeme: "Ödemeler Polar üzerinden alınır.",
     s2Incele: "Ayrıntılar",
@@ -506,6 +508,8 @@ const TRANSLATIONS = {
     s2FootDesc: "Browser extensions that do a few things, and do them well. Your data stays on your device; you pay once.",
     s2FootYasal: "Legal",
     s2FootIletisim: "Contact",
+    s2FootYazilar: "Articles · Blog",
+    s2SurumNotlari: "Release notes",
     s2FootHaklar: "© 2026 Anıl Aksu. All rights reserved.",
     s2FootOdeme: "Payments are processed by Polar.",
     s2Incele: "Details",
@@ -982,6 +986,8 @@ const TRANSLATIONS = {
     s2FootDesc: "Extensiones de navegador que hacen pocas cosas, y las hacen bien. Tus datos se quedan en tu dispositivo; pagas una vez.",
     s2FootYasal: "Legal",
     s2FootIletisim: "Contacto",
+    s2FootYazilar: "Artículos · Blog",
+    s2SurumNotlari: "Notas de la versión",
     s2FootHaklar: "© 2026 Anıl Aksu. Todos los derechos reservados.",
     s2FootOdeme: "Los pagos se procesan a través de Polar.",
     s2Incele: "Detalles",
@@ -1459,6 +1465,8 @@ const TRANSLATIONS = {
     s2FootDesc: "Browser-Erweiterungen, die wenig tun – das aber gut. Deine Daten bleiben auf deinem Gerät; du zahlst einmal.",
     s2FootYasal: "Rechtliches",
     s2FootIletisim: "Kontakt",
+    s2FootYazilar: "Artikel · Blog",
+    s2SurumNotlari: "Versionshinweise",
     s2FootHaklar: "© 2026 Anıl Aksu. Alle Rechte vorbehalten.",
     s2FootOdeme: "Zahlungen werden über Polar abgewickelt.",
     s2Incele: "Details",
@@ -1941,6 +1949,8 @@ function applyLanguage(lang) {
   if (!TRANSLATIONS[lang]) lang = 'tr';
   currentLang = lang;
   localStorage.setItem('suite_lang', lang);
+  // CSS text-transform büyük harfi sayfa diline göre yapar: 'tr' kalırsa İngilizce metinde 'PRİVACY' çıkar.
+  document.documentElement.lang = lang;
 
   const dict = TRANSLATIONS[lang];
   document.querySelectorAll('[data-i18n]').forEach(el => {

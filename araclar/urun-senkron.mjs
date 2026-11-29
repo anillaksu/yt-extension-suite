@@ -204,7 +204,8 @@ function alanIcerigi(v, alan) {
   if (alan === "surum") return v.surum ? `v${v.surum}` : null;
   if (alan === "guncelleme") return v.son_guncelleme ? `<time datetime="${v.son_guncelleme}">${v.son_guncelleme}</time>` : null;
   if (alan === "fiyat") return usd(v.fiyat);
-  if (alan === "notlar") return v.son_notlar ? `<a href="${v.son_notlar.tum_notlar}">Sürüm notları</a>` : null;
+  // Metin boş: aşağıdaki esitle() data-i18n anahtarının Türkçesiyle doldurur (metnin tek kaynağı i18n.js).
+  if (alan === "notlar") return v.son_notlar ? `<a href="${v.son_notlar.tum_notlar}" data-i18n="s2SurumNotlari"></a>` : null;
   return null;
 }
 // Sözlük dosyadan okunur; i18n.js bu noktada henüz yazılmadığı için 4. adımdaki fiyat dönüşümü

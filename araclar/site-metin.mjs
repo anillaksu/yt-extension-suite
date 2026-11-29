@@ -11,6 +11,8 @@ const M = {
   s2FootDesc: ['Az şey yapan ama onu iyi yapan tarayıcı eklentileri. Verin cihazında kalır, lisansı bir kez alırsın.', 'Browser extensions that do a few things, and do them well. Your data stays on your device; you pay once.', 'Extensiones de navegador que hacen pocas cosas, y las hacen bien. Tus datos se quedan en tu dispositivo; pagas una vez.', 'Browser-Erweiterungen, die wenig tun – das aber gut. Deine Daten bleiben auf deinem Gerät; du zahlst einmal.'],
   s2FootYasal: ['Yasal', 'Legal', 'Legal', 'Rechtliches'],
   s2FootIletisim: ['İletişim', 'Contact', 'Contacto', 'Kontakt'],
+  s2FootYazilar: ['Yazılar · Blog', 'Articles · Blog', 'Artículos · Blog', 'Artikel · Blog'],
+  s2SurumNotlari: ['Sürüm notları', 'Release notes', 'Notas de la versión', 'Versionshinweise'],
   s2FootHaklar: ['© 2026 Anıl Aksu. Tüm hakları saklıdır.', '© 2026 Anıl Aksu. All rights reserved.', '© 2026 Anıl Aksu. Todos los derechos reservados.', '© 2026 Anıl Aksu. Alle Rechte vorbehalten.'],
   s2FootOdeme: ['Ödemeler Polar üzerinden alınır.', 'Payments are processed by Polar.', 'Los pagos se procesan a través de Polar.', 'Zahlungen werden über Polar abgewickelt.'],
   s2Incele: ['Ayrıntılar', 'Details', 'Detalles', 'Details'],

@@ -56,6 +56,8 @@ function makeDom() {
     createElement: () => mk(),
     addEventListener() {},
     body: mk('body'),
+    documentElement: mk('html'), // site.js sınıf ekler, applyLanguage html lang atar
+    readyState: 'loading',
   };
   const ls = {
     getItem: (k) => (mem.has(k) ? mem.get(k) : null),
@@ -76,6 +78,8 @@ function runPage(pageRel, { withCatalog, cartOverride }) {
   const sandbox = {
     document: doc, localStorage: ls, console,
     setTimeout: () => 0, clearTimeout: () => {},
+    matchMedia: () => ({ matches: true }),
+    addEventListener() {},
     URLSearchParams,
     fetch: async () => { throw new Error('test: fetch yok'); },
     navigator: { clipboard: null },
@@ -96,7 +100,9 @@ function runPage(pageRel, { withCatalog, cartOverride }) {
     if (SKIP.some((s) => src.includes(s))) continue;
     const isCatalog = src.includes('catalog.js');
     if (isCatalog && !withCatalog) continue;
-    const rel = (base + src.split('?')[0]).replace(/^\.\.\//, '');
+    // Sayfalar betikleri mutlak '/store/...' yoluyla yükler (depo kökü = /store/); göreli yol sayfanın klasörüne göredir.
+    const yol = src.split('?')[0];
+    const rel = yol.startsWith('/store/') ? yol.slice('/store/'.length) : (base + yol).replace(/^\.\.\//, '');
     try {
       const code = (src.includes('cart.js') && cartOverride)
         ? readFileSync(cartOverride, 'utf8')
@@ -126,7 +132,9 @@ function runPage(pageRel, { withCatalog, cartOverride }) {
   else if (!String(items[0].checkoutUrl || '').startsWith('https://buy.polar.sh/')) problems.push(`checkoutUrl=${items[0].checkoutUrl}`);
   if (!modalAktif) problems.push('modal acilmadi');
   if (!/\d/.test(total)) problems.push(`toplam=${total}`);
-  if (!summary.includes('clean_capture') && !summary.includes('299')) problems.push('ozet bos');
+  // Beklenen fiyat katalogdan (tek kaynak); Almanca yazımda ondalık virgüldür.
+  const fiyat = String(items?.[0]?.priceUsd ?? '');
+  if (!fiyat || !summary.replace(',', '.').includes(fiyat)) problems.push(`ozette fiyat yok (${fiyat}): ${summary.slice(0, 160)}`);
 
   return { pageRel, ok: problems.length === 0, problems, items, total, modalAktif, loaded };
 }
@@ -155,7 +163,9 @@ if (!headCart) {
 console.log('\n=== 2) catalog.js YOK + YENI cart.js -> ReferenceError OLMAZ, kullanici bilgilendirilir ===');
 for (const p of PAGES) {
   const r = runPage(p, { withCatalog: false });
-  if (r.ok) { fail++; console.log(`  [FAIL] ${p.padEnd(30)} beklenmedik sekilde basarili`); }
+  // Yükleme ya da tıklama hatası (detail) çöküştür; beklenen: hata yok ama ürün de yüklenmiyor.
+  if (r.detail) { fail++; console.log(`  [FAIL] ${p.padEnd(30)} ${r.detail.split('\n')[0]}`); }
+  else if (r.ok) { fail++; console.log(`  [FAIL] ${p.padEnd(30)} beklenmedik sekilde basarili`); }
   else console.log(`  [OK] ${p.padEnd(30)} -> cokum yok, toast ile bilgilendirildi`);
 }
 

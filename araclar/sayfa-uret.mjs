@@ -21,7 +21,7 @@ const urun = JSON.parse(oku('urunler.json')).urunler;
 const fiyat = (slug) => `$${urun[slug].fiyat.usd.toFixed(2)}`;
 const surum = (slug) => `v${urun[slug].surum}`;
 // Sürüm notları bağlantısı: urunler.json son_notlar (kaynak: catalog/surumler.json → ana site /surumler).
-const notlar = (slug) => (urun[slug].son_notlar ? ` · <span data-urun="${slug}" data-urun-alan="notlar"><a href="${urun[slug].son_notlar.tum_notlar}">Sürüm notları</a></span>` : '');
+const notlar = (slug) => (urun[slug].son_notlar ? ` · <span data-urun="${slug}" data-urun-alan="notlar"><a href="${urun[slug].son_notlar.tum_notlar}" data-i18n="s2SurumNotlari">${t('s2SurumNotlari')}</a></span>` : '');
 const tarih = (slug) => `<time datetime="${urun[slug].son_guncelleme}">${urun[slug].son_guncelleme}</time>`;
 
 const IKON = {
@@ -128,7 +128,7 @@ function son() {
         </div>
         <div>
           <h4>Studio</h4>
-          <a href="https://forfor.site/yazilar">Yazılar · Blog</a>
+          <a href="https://forfor.site/yazilar" data-i18n="s2FootYazilar">${t('s2FootYazilar')}</a>
           <a href="https://github.com/anillaksu" target="_blank" rel="noopener">GitHub</a>
         </div>
         <div>

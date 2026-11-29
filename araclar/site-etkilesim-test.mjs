@@ -2,9 +2,8 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-const require = createRequire('D:\\extension\\package.json');
-const puppeteer = require('puppeteer-core');
+// Tarayıcı seçimi eklenti testleriyle ortak (kurulu Chrome; başkası için EKLENTI_CHROME).
+import { tarayiciAc } from 'file:///D:/extension/scripts/eklenti-tarayici.mjs';
 const KOK = 'C:\\Users\\anil\\yt-extension-suite';
 const CIKTI = path.join(process.env.TEMP, 'site-etkilesim'); fs.mkdirSync(CIKTI, { recursive: true });
 const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -18,7 +17,7 @@ const s = http.createServer((q, c) => {
   c.writeHead(200, { 'content-type': TUR[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(c);
 }).listen(0);
 const URL0 = `http://127.0.0.1:${s.address().port}`;
-const b = await puppeteer.launch({ executablePath: 'C:\\Users\\anil\\AppData\\Local\\ms-playwright\\chromium-1234\\chrome-win64\\chrome.exe', headless: true });
+const b = await tarayiciAc({ headless: true });
 let gecti = 0, kaldi = 0;
 const ok = (ad, kosul, ek = '') => { if (kosul) { gecti++; console.log('  ✓ ' + ad); } else { kaldi++; console.log('  ✗ ' + ad + (ek ? ' — ' + ek : '')); } };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,6 +69,25 @@ try {
   ok('TR\'ye dönünce görseller Türkçe', /v110-tr-/.test(tr), tr);
   const bos = await p.evaluate(() => ['en', 'es', 'de'].flatMap((d) => { applyLanguage(d); return [...document.querySelectorAll('[data-i18n]')].filter((e) => !e.textContent.trim()).map((e) => d + ':' + e.dataset.i18n); }));
   ok('ES/DE/EN: boş kalan metin yok', bos.length === 0, bos.slice(0, 5).join(', '));
+  // Her sayfa, her dilde: html lang o dil; Türkçe dışında büyük harf Türkçe kuralla yapılmaz, Türkçe bağlantı metni kalmaz.
+  const SAYFALAR = ['/store/', '/store/index.html', '/store/zen-cinema-pro/', '/store/screen-pdf-capture/', '/store/privacy/', '/store/terms/', '/store/privacy.html', '/store/terms.html'];
+  const d = await b.newPage();
+  await d.setRequestInterception(true);
+  d.on('request', (r) => { const u = r.url(); if (!u.startsWith(URL0) && !u.includes('fonts.g')) return r.abort(); r.continue(); });
+  for (const sayfa of SAYFALAR) {
+    await d.goto(URL0 + sayfa, { waitUntil: 'networkidle2' });
+    const sonuc = await d.evaluate(() => ['en', 'es', 'de', 'tr'].map((dil) => {
+      applyLanguage(dil);
+      const metin = document.body.innerText;
+      const kotu = dil === 'tr' ? null : metin.match(/EXTENSİON|PRİVACY|CİNEMA|STUDİO|Sürüm notları|Yazılar/g);
+      const notlar = [...document.querySelectorAll('[data-urun-alan="notlar"] a')].map((a) => a.textContent);
+      return { dil, htmlDili: document.documentElement.lang, kotu, notlar, yazilar: document.querySelector('a[href="https://forfor.site/yazilar"]')?.textContent };
+    }));
+    const yanlis = sonuc.filter((x) => x.htmlDili !== x.dil || x.kotu || !x.yazilar || x.notlar.some((n) => !n.trim())
+      || (x.dil === 'en' && (x.yazilar !== 'Articles · Blog' || x.notlar.some((n) => n !== 'Release notes'))));
+    ok(`${sayfa}: html lang ve bağlantı metinleri dile uyuyor`, yanlis.length === 0, JSON.stringify(yanlis));
+  }
+  await d.close();
   await p.evaluate(() => applyLanguage('tr'));
 
   // Telefon: menü
