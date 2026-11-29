@@ -158,7 +158,17 @@ function alanIcerigi(v, alan) {
   if (alan === "notlar") return v.son_notlar ? `<a href="${v.son_notlar.tum_notlar}">Sürüm notları</a>` : null;
   return null;
 }
-// i18n.js 4. adımda yazıldıysa sözlük dosyadan taze okunur
+// Statik metin eşitlemesi --kontrol'de de hesaplanır (yaz() dosyaya yazmaz, yalnız farkı kaydeder).
+// Sözlük 4. adımdan sonra dosyadan okunur; --kontrol'de i18n.js yazılmadığı için aynı fiyat dönüşümü
+// sözlüğe de uygulanır ki --kontrol, normal koşunun değiştireceği sayfaların aynısını bildirsin.
+const sozluk = turkceSozluk();
+if (KONTROL) {
+  for (const [slug, u] of Object.entries(URUNLER)) {
+    for (const anahtar of u.fiyatAnahtarlari) {
+      if (sozluk[anahtar] !== undefined) sozluk[anahtar] = fiyatiDegistir(sozluk[anahtar], veri.urunler[slug].fiyat);
+    }
+  }
+}
 for (const s of SAYFALAR) {
   let html = oku(s);
   html = html.replace(ALAN, (t, ac, etiket, slug, alan, ic, kapa) => {
@@ -166,7 +176,7 @@ for (const s of SAYFALAR) {
     const yeni = v && alanIcerigi(v, alan);
     return yeni == null ? t : ac + yeni + kapa;
   });
-  if (!KONTROL) html = esitle(html, turkceSozluk()).yeni;
+  html = esitle(html, sozluk).yeni;
   yaz(s, html);
 }
 
