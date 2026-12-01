@@ -109,7 +109,79 @@ try {
     ok(`${sayfa}: TR'ye dönünce başlık, açıklama ve etiketler ilk hâlinde`, JSON.stringify(trSonra) === JSON.stringify(trOnce) && trSonra.includes('Kaldır'), JSON.stringify(trSonra.filter((v) => !trOnce.includes(v))));
   }
   await d.close();
+  // Sepet ve ödeme bildirimleri (toast, uyarı kutusu, anahtar kutusu, ödeme düğmesi, e-posta ipucu): her yol tetiklenir.
+  // TR dışındaki dillerde Türkçe metin kalmaz; her bildirim dolu ve diller arasında farklıdır.
+  const bildirimler = async (dil, katalog) => {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      n.on('pageerror', (e) => hatalar.push(e.message));
+      await n.setRequestInterception(true);
+      n.on('request', (r) => { const u = r.url(); if (!u.startsWith(URL0) || (!katalog && u.includes('catalog.js'))) return r.abort(); r.continue(); });
+      await n.evaluateOnNewDocument((x) => localStorage.setItem('suite_lang', x), dil);
+      await n.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
+      return await n.evaluate(async (katalogVar) => {
+        const o = {};
+        let kutu = '';
+        window.alert = (m) => { kutu = m; };
+        window.prompt = (m) => { kutu = m; };
+        const toast = () => document.getElementById('portal-toast').innerText;
+        addToCart('yok'); o.eklenemiyor = toast();
+        openCheckoutModal('yok'); o.alinamiyor = toast();
+        if (!katalogVar) return o;
+        openCheckoutModal(); o.bosSepet = toast();
+        addToCart('clean_capture', false); addToCart('yt_accelerator', false); openCheckoutModal(); o.cokUrun = toast();
+        const eposta = document.getElementById('checkout-email');
+        o.ipucu = eposta.placeholder;
+        openCheckoutModal('clean_capture');
+        eposta.value = ''; await submitCheckout(); o.epostaUyari = kutu;
+        eposta.value = 'a@example.com'; await submitCheckout(); o.kosulUyari = kutu;
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });
+        copyLicenseKey('x'); await new Promise((r) => setTimeout(r, 50)); o.kopyalandi = toast();
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+        copyLicenseKey('x'); o.anahtarKutusu = kutu;
+        document.getElementById('checkout-terms').checked = true;
+        const paket = PRODUCTS_DB.bundle_suite;
+        cart = []; checkoutItems = [{ id: 'yok' }]; delete paket.checkoutUrl; await submitCheckout(); o.baglantiUretilemedi = toast();
+        checkoutItems = []; delete PRODUCTS_DB.bundle_suite; await submitCheckout(); o.baglantiYok = toast();
+        openCheckoutModal('clean_capture'); submitCheckout(); o.dugme = document.getElementById('btn-submit-order').textContent;
+        return o;
+      }, katalog);
+    } finally { await baglam.close(); }
+  };
+  for (const katalog of [true, false]) {
+    const ad = katalog ? 'katalog var' : 'katalog yok';
+    const sonuc = {};
+    for (const dil of ['tr', 'en', 'es', 'de']) sonuc[dil] = await bildirimler(dil, katalog);
+    const yollar = Object.keys(sonuc.tr);
+    for (const dil of ['en', 'es', 'de']) {
+      // İspanyolca ü/ö, Almanca ü/ö kendi harfleridir: o dillerde yalnız Türkçeye özgü harf ve sözcük aranır.
+      const iz = dil === 'en' ? /[çğışöüÇĞİŞÖÜ]|Sepet|adiniz|Lisans |Lütfen/ : /[ğışĞİŞ]|Sepet|adiniz|Lisans |Lütfen/;
+      const kotu = yollar.filter((y) => !sonuc[dil][y] || iz.test(sonuc[dil][y]) || sonuc[dil][y] === sonuc.tr[y]);
+      ok(`${dil.toUpperCase()} (${ad}): ${yollar.length} sepet/ödeme metni seçili dilde`, kotu.length === 0, JSON.stringify(kotu.map((y) => [y, sonuc[dil][y]])));
+    }
+    ok(`TR (${ad}): bildirimler Türkçe`, /sepete eklenemiyor|kataloğu yüklenemedi/.test(sonuc.tr.eklenemiyor)
+      && (!katalog || (sonuc.tr.ipucu === 'adiniz@example.com' && /Yönlendiriliyor/.test(sonuc.tr.dugme) && /Lütfen/.test(sonuc.tr.kosulUyari))), JSON.stringify(sonuc.tr));
+  }
   await p.evaluate(() => applyLanguage('tr'));
+
+  // Polar'dan geri tuşuyla dönüş: pencere kapalı gelir; yeniden açınca ödeme düğmesi etkin ve ilk metnindedir.
+  const g = await b.newPage();
+  await g.setRequestInterception(true);
+  g.on('request', (r) => { const u = r.url(); if (u.startsWith(URL0)) return r.continue(); if (u.includes('polar.sh')) return r.respond({ status: 200, contentType: 'text/html', body: 'polar' }); r.abort(); });
+  await g.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
+  const dugme = () => g.$eval('#btn-submit-order', (e) => ({ kapali: e.disabled, metin: e.textContent.trim() }));
+  await g.evaluate(() => { window.__ayniSayfa = true; applyLanguage('en'); openCheckoutModal('clean_capture'); document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true; });
+  const ilk = await dugme();
+  await Promise.all([g.waitForNavigation(), g.evaluate(() => { setTimeout(submitCheckout, 50); })]);
+  await g.goBack({ waitUntil: 'load' });
+  await bekle(800);
+  const donus = await g.evaluate(() => ({ bellekten: window.__ayniSayfa === true, pencere: document.getElementById('checkout-modal').classList.contains('active') }));
+  await g.evaluate(() => openCheckoutModal('clean_capture'));
+  const yeniden = await dugme();
+  ok('geri dönüş: pencere kapalı, düğme etkin ve ilk metninde', !donus.pencere && !yeniden.kapali && yeniden.metin === ilk.metin, JSON.stringify({ ...donus, ilk, yeniden }));
+  await g.evaluate(() => applyLanguage('tr'));
+  await g.close();
 
   // Telefon: menü
   const t = await b.newPage();

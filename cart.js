@@ -31,6 +31,12 @@ function hasCatalog() {
   return Object.keys(DB).length > 0;
 }
 
+// Ekrana yazılan metin: seçili dilde i18n.js'ten (s2*, kaynak araclar/site-metin.mjs).
+// i18n.js yoksa ya da anahtar eksikse Türkçe yedek.
+function ceviri(anahtar, yedek) {
+  return typeof t === 'function' && t(anahtar) !== anahtar ? t(anahtar) : yedek;
+}
+
 function getProductName(productId) {
   const prod = DB[productId];
   if (!prod) return productId;
@@ -60,9 +66,9 @@ function updateCartBadge() {
 function addToCart(productId, autoOpen = true) {
   const prod = DB[productId];
   if (!prod) {
-    showToast(hasCatalog()
-      ? '⚠️ Bu ürün şu anda sepete eklenemiyor.'
-      : '⚠️ Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.');
+    showToast('⚠️ ' + (hasCatalog()
+      ? ceviri('s2SpEklenemiyor', 'Bu ürün şu anda sepete eklenemiyor.')
+      : ceviri('s2SpKatalogYok', 'Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.')));
     return;
   }
 
@@ -227,8 +233,28 @@ function buildCheckoutLineItem(productId) {
   };
 }
 
+// Yönlendirme sırasında ödeme düğmesi kilitlenir ve metni değişir; ilk hâli burada tutulur.
+let odemeDugmesiIlk = null;
+
+function odemeDugmesiSifirla() {
+  const dugme = document.getElementById('btn-submit-order');
+  if (!dugme || odemeDugmesiIlk === null) return;
+  dugme.innerHTML = odemeDugmesiIlk;
+  dugme.disabled = false;
+  odemeDugmesiIlk = null;
+}
+
+// Polar'dan geri tuşuyla dönen sayfa bellekten aynen gelir (kilitli düğme, açık pencere). Pencere kapatılır:
+// checkoutItems yönlendirmeden önce boşaldığı için aynı pencereden ikinci gönderim yanlış ürüne giderdi.
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted || odemeDugmesiIlk === null) return;
+  odemeDugmesiSifirla();
+  closeCheckoutModal();
+});
+
 function openCheckoutModal(singleProductId = null) {
   closeCart();
+  odemeDugmesiSifirla();
 
   if (singleProductId) {
     // Tekli "Satın Al" — kalıcı sepete DOKUNMAZ, sadece bu ürünü checkout eder.
@@ -236,23 +262,23 @@ function openCheckoutModal(singleProductId = null) {
     if (!item) {
       // Ürün kataloğu yoksa ya da ürün bilinmiyorsa kullanıcıya SEBEBİNİ söyle.
       // Önceden burada sessizce dönüyordu; ekranda hiçbir iz kalmıyordu.
-      showToast(hasCatalog()
-        ? '⚠️ Bu ürün şu anda satın alınamıyor. Lütfen daha sonra tekrar deneyin.'
-        : '⚠️ Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.');
+      showToast('⚠️ ' + (hasCatalog()
+        ? ceviri('s2SpAlinamiyor', 'Bu ürün şu anda satın alınamıyor. Lütfen daha sonra tekrar deneyin.')
+        : ceviri('s2SpKatalogYok', 'Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.')));
       return;
     }
     checkoutItems = [item];
   } else {
     // Sepet çekmecesinden "Siparişi Tamamla" — mevcut sepeti kullanır.
     if (cart.length === 0) {
-      showToast('⚠️ ' + (typeof t === 'function' ? t('cartEmpty') : 'Sepetiniz boş.'));
+      showToast('⚠️ ' + ceviri('cartEmpty', 'Sepetiniz boş.'));
       return;
     }
     // Polar checkout linkleri TEK ürün/fiyata bağlıdır — birden fazla
     // FARKLI ürün varsa submitCheckout sessizce sadece ilkini gönderirdi
     // (aynı bug). Bunun yerine burada uyarıp durduruyoruz.
     if (cart.length > 1) {
-      showToast('⚠️ Sepetinizde birden fazla farklı ürün var. Lütfen tek tek satın alın veya Zen Cinema + Clean Capture Paketi\'ni tercih edin.');
+      showToast('⚠️ ' + ceviri('s2SpCokUrun', 'Sepetinizde birden fazla farklı ürün var. Lütfen tek tek satın alın veya Zen Cinema + Clean Capture Paketi\'ni tercih edin.'));
       openCart();
       return;
     }
@@ -299,12 +325,12 @@ async function submitCheckout(event) {
   const btnSubmit = document.getElementById('btn-submit-order');
 
   if (!email || !email.includes('@')) {
-    alert(typeof t === 'function' ? t('modalCheckoutEmailLabel') : 'Lütfen geçerli bir e-posta adresi giriniz.');
+    alert(ceviri('s2SpEposta', 'Lütfen geçerli bir e-posta adresi girin.'));
     return;
   }
 
   if (!termsAccepted) {
-    alert('Please accept terms & privacy policy.');
+    alert(ceviri('s2SpKosul', 'Lütfen kullanım koşullarını ve gizlilik politikasını kabul edin.'));
     return;
   }
 
@@ -313,7 +339,7 @@ async function submitCheckout(event) {
   const item = checkoutItems[0] || cart[0] || DB.bundle_suite;
   if (!item) {
     if (btnSubmit) { btnSubmit.disabled = false; }
-    showToast('⚠️ Ödeme bağlantısı bulunamadı. Lütfen mağazadan tekrar deneyin.');
+    showToast('⚠️ ' + ceviri('s2SpBaglantiYok', 'Ödeme bağlantısı bulunamadı. Lütfen mağazadan tekrar deneyin.'));
     return;
   }
   const directCheckoutUrl = item.checkoutUrl
@@ -323,7 +349,7 @@ async function submitCheckout(event) {
   // gidebiliyordu; kullanıcı ödeme ekranı yerine 404 alıyordu.
   if (!directCheckoutUrl) {
     if (btnSubmit) { btnSubmit.disabled = false; }
-    showToast('⚠️ Ödeme bağlantısı üretilemedi. Lütfen mağazadan tekrar deneyin.');
+    showToast('⚠️ ' + ceviri('s2SpBaglantiUretilemedi', 'Ödeme bağlantısı üretilemedi. Lütfen mağazadan tekrar deneyin.'));
     return;
   }
 
@@ -332,8 +358,9 @@ async function submitCheckout(event) {
   }
 
   if (btnSubmit) {
+    if (odemeDugmesiIlk === null) odemeDugmesiIlk = btnSubmit.innerHTML;
     btnSubmit.disabled = true;
-    btnSubmit.textContent = '🔒 Polar Güvenli Ödemeye Yönlendiriliyor...';
+    btnSubmit.textContent = '🔒 ' + ceviri('s2SpYonlendiriliyor', 'Polar Güvenli Ödemeye Yönlendiriliyor...');
   }
 
   const checkoutUrlWithEmail = email ? `${directCheckoutUrl}?customer_email=${encodeURIComponent(email)}` : directCheckoutUrl;
@@ -376,14 +403,16 @@ function showToast(message) {
 
 // Global Copy Helper
 function copyLicenseKey(key) {
+  const elleKopyala = () => prompt(ceviri('s2SpAnahtarin', 'Lisans Anahtarınız:'), key);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(key).then(() => {
-      showToast('✅ Lisans anahtarı kopyalandı!');
+      showToast('✅ ' + ceviri('s2SpKopyalandi', 'Lisans anahtarı kopyalandı!'));
     }).catch(() => {
-      prompt('Lisans Anahtarınız:', key);
+      // Pano izni yoksa anahtar elle kopyalansın diye kutuda gösterilir; hata yutulmuyor, yol değişiyor.
+      elleKopyala();
     });
   } else {
-    prompt('Lisans Anahtarınız:', key);
+    elleKopyala();
   }
 }
 
@@ -405,7 +434,7 @@ async function searchLicenses(event) {
   const resultsEl = document.getElementById('recovery-results');
   if (!resultsEl) return false;
   // Metinler i18n.js (s2Lk*, 4 dil; kaynak araclar/site-metin.mjs). Renkler site.css değişkenleri.
-  const m = (k, yedek) => (typeof t === 'function' && t(k) !== k ? t(k) : yedek);
+  const m = ceviri;
   const kutu = (renk, icerik) => `<div style="border:1px solid ${renk};border-radius:12px;padding:14px;margin-top:12px;text-align:left;font-size:.92rem;line-height:1.55;color:var(--yazi)">${icerik}</div>`;
 
   const rawQuery = inputEl?.value?.trim();
@@ -468,7 +497,7 @@ function odemeBasariPaneli(urunAd) {
   ov.setAttribute('aria-modal', 'true');
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,7,5,.72);backdrop-filter:blur(6px)';
   // Metinler i18n.js (s2Od*, 4 dil; kaynak araclar/site-metin.mjs). t() yoksa Türkçe yedek.
-  const m = (k, yedek) => (typeof t === 'function' && t(k) !== k ? t(k) : yedek);
+  const m = ceviri;
   const urunSatiri = urunAd ? `<div style="margin:0 0 6px;font-size:13px;color:#F2C987">${htmlKacis(urunAd)}</div>` : '';
   const anaMetin = portal
     ? m('s2OdPortal', 'Pro lisans anahtarın Polar müşteri portalında hazır.')

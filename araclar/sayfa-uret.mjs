@@ -169,7 +169,7 @@ function son() {
       <form onsubmit="submitCheckout(event)">
         <div class="form-group">
           <label class="form-label" for="checkout-email" data-i18n="s2EpostaEtiket">${t('s2EpostaEtiket')}</label>
-          <input type="email" id="checkout-email" required placeholder="adiniz@example.com" class="form-input" autocomplete="email">
+          <input type="email" id="checkout-email" required ${nit('placeholder', 'modalCheckoutEmailPlaceholder')} class="form-input" autocomplete="email">
           <p class="fiyat-not" data-i18n="s2EpostaIpucu">${t('s2EpostaIpucu')}</p>
         </div>
         <div class="form-group">
