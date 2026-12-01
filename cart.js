@@ -46,7 +46,24 @@ function getProductName(productId) {
   return prod.name || productId;
 }
 
-let cart = JSON.parse(localStorage.getItem('suite_cart') || '[]');
+// Saklanan satırın katalog anahtarı. Önce slug: Polar ürünü yeniden açılırsa kimlik değişir, slug kalır.
+function katalogAnahtari(kayit) {
+  return [kayit.slug, kayit.productId, kayit.id].find((a) => DB[a]);
+}
+
+// Saklanan sepetten yalnız ürün kimliği ve adet alınır; fiyat, simge ve ödeme bağlantısı katalogdan gelir
+// (saklanan kopya eskir). Katalogda artık olmayan ürün sepetten düşer. Katalog yüklenemediyse kayıt olduğu
+// gibi durur ki sepet silinmesin; o durumda fiyat gösterilmez ve sepetten ödeme açılmaz.
+function sepetiYukle() {
+  const kayitlar = JSON.parse(localStorage.getItem('suite_cart') || '[]');
+  if (!hasCatalog()) return kayitlar;
+  return kayitlar.flatMap((kayit) => {
+    const anahtar = katalogAnahtari(kayit);
+    return anahtar ? [{ ...buildCheckoutLineItem(anahtar), qty: kayit.qty }] : [];
+  });
+}
+
+let cart = sepetiYukle();
 
 function saveCart() {
   localStorage.setItem('suite_cart', JSON.stringify(cart));
@@ -148,6 +165,12 @@ function renderCartDrawer() {
       </div>
     `;
     subtotalEl.textContent = '$0.00';
+    return;
+  }
+
+  if (!hasCatalog()) {
+    drawerBody.innerHTML = `<div class="cart-empty-state"><p>${ceviri('s2SpKatalogYok', 'Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.')}</p></div>`;
+    subtotalEl.textContent = '—';
     return;
   }
 
@@ -274,6 +297,10 @@ function openCheckoutModal(singleProductId = null) {
       showToast('⚠️ ' + ceviri('cartEmpty', 'Sepetiniz boş.'));
       return;
     }
+    if (!hasCatalog()) {
+      showToast('⚠️ ' + ceviri('s2SpKatalogYok', 'Ürün kataloğu yüklenemedi (catalog.js). Sayfayı yenilemeyi deneyin.'));
+      return;
+    }
     // Polar checkout linkleri TEK ürün/fiyata bağlıdır — birden fazla
     // FARKLI ürün varsa submitCheckout sessizce sadece ilkini gönderirdi
     // (aynı bug). Bunun yerine burada uyarıp durduruyoruz.
@@ -346,8 +373,8 @@ async function submitCheckout(event) {
     showToast('⚠️ ' + ceviri('s2SpBaglantiYok', 'Ödeme bağlantısı bulunamadı. Lütfen mağazadan tekrar deneyin.'));
     return;
   }
-  const directCheckoutUrl = item.checkoutUrl
-    || DB[item.productId || item.id]?.checkoutUrl;
+  // Bağlantı yalnız katalogdan okunur; satırdaki kopyaya güvenilmez.
+  const directCheckoutUrl = DB[katalogAnahtari(item)]?.checkoutUrl;
   // ASLA tanımsız bir adrese yönlendirme. Eskiden burası "undefined"e
   // gidebiliyordu; kullanıcı ödeme ekranı yerine 404 alıyordu.
   if (!directCheckoutUrl) {

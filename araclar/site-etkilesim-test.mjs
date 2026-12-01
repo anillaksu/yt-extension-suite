@@ -240,6 +240,55 @@ try {
     ok('ödenecek ürün ya da bağlantı yoksa yönlendirme yok, uyarı var, sepet duruyor', odeme.length === 0 && /bulunamadı/.test(toastlar[0]) && /üretilemedi/.test(toastlar[1]) && await sepet() === 'clean_capture:1', JSON.stringify({ odeme, toastlar }));
   });
 
+  // Saklanan sepetteki eski fiyat, simge ve ödeme bağlantısı kullanılmaz: hepsi katalogdan okunur.
+  const ESKI = { id: 'eski-kimlik', slug: 'clean_capture', productId: 'eski-kimlik', icon: 'ESKI', priceTry: 1, priceUsd: 1, qty: 2, checkoutUrl: 'https://buy.polar.sh/eski' };
+  const KALKMIS = { id: 'yok', slug: 'yok', productId: 'yok', icon: 'YOK', priceTry: 1, priceUsd: 1, qty: 1, checkoutUrl: 'https://buy.polar.sh/kalkmis' };
+  const eskiSepet = async (katalogVar, senaryo) => {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      n.on('pageerror', (e) => hatalar.push(e.message));
+      const odeme = [];
+      await n.setRequestInterception(true);
+      n.on('request', (r) => { const u = r.url(); if (u.includes('buy.polar.sh')) { odeme.push(u); return r.respond({ status: 200, contentType: 'text/html', body: 'polar' }); } if (!u.startsWith(URL0) || (!katalogVar && u.includes('catalog.js'))) return r.abort(); r.continue(); });
+      await n.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
+      await n.evaluate((kayit) => { localStorage.setItem('suite_lang', 'tr'); localStorage.setItem('suite_cart', JSON.stringify(kayit)); }, [ESKI, KALKMIS]);
+      await n.reload({ waitUntil: 'networkidle2' });
+      return await senaryo({ n, odeme });
+    } finally { await baglam.close(); }
+  };
+  await eskiSepet(true, async ({ n, odeme }) => {
+    const gorunen = await n.evaluate(() => {
+      openCart();
+      const cekmece = document.getElementById('cart-drawer-items').textContent;
+      const araToplam = document.getElementById('cart-drawer-subtotal').textContent;
+      openCheckoutModal();
+      const toplam = document.getElementById('checkout-total-amount').textContent;
+      const ozet = document.getElementById('checkout-order-summary').textContent;
+      const urun = PRODUCTS_DB.clean_capture;
+      return { cekmece, araToplam, toplam, ozet, beklenen: usd(urun.priceUsd * 2), baglanti: urun.checkoutUrl };
+    });
+    ok('eski sepet: fiyat, simge ve toplam katalogdan; katalogda olmayan ürün düşer', gorunen.araToplam === gorunen.beklenen && gorunen.toplam === gorunen.beklenen && !/ESKI|YOK|\$1\.00/.test(gorunen.cekmece + gorunen.ozet), JSON.stringify(gorunen));
+    await n.evaluate(() => { document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true; });
+    await Promise.all([n.waitForNavigation(), n.evaluate(() => { setTimeout(submitCheckout, 50); })]);
+    ok('eski sepet: ödeme katalogdaki bağlantıya gider', odeme.length === 1 && odeme[0].startsWith(gorunen.baglanti + '?'), JSON.stringify(odeme));
+  });
+  await eskiSepet(false, async ({ n, odeme }) => {
+    const sonuc = await n.evaluate(async () => {
+      openCart();
+      const cekmece = document.getElementById('cart-drawer-items').textContent;
+      const araToplam = document.getElementById('cart-drawer-subtotal').textContent;
+      openCheckoutModal();
+      const pencere = document.getElementById('checkout-modal').classList.contains('active');
+      const toast = document.getElementById('portal-toast')?.innerText || '';
+      document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true;
+      checkoutItems = cart; await submitCheckout();
+      return { cekmece, araToplam, pencere, toast, sepet: JSON.parse(localStorage.getItem('suite_cart')).length };
+    });
+    await bekle(500);
+    ok('katalog yok: eski fiyat gösterilmez, ödeme açılmaz, saklanan sepet durur', odeme.length === 0 && !sonuc.pencere && sonuc.araToplam === '—' && !/\$|NaN/.test(sonuc.cekmece) && /kataloğu yüklenemedi/.test(sonuc.cekmece) && /kataloğu yüklenemedi/.test(sonuc.toast) && sonuc.sepet === 2, JSON.stringify({ odeme, ...sonuc }));
+  });
+
   // Telefon: menü
   const t = await b.newPage();
   await t.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
