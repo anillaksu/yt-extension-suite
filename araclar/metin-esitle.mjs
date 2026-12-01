@@ -20,6 +20,11 @@ export function turkceSozluk() {
 // <etiket ... data-i18n="anahtar" ...>içerik</etiket> — içerikte aynı etiket iç içe ise atlanır (güvenli değil).
 const OGE = /<([a-zA-Z][a-zA-Z0-9]*)(\s[^>]*?\bdata-i18n="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g;
 
+// Çevrilen nitelikler: data-i18n-<nitelik>="anahtar" (i18n.js applyLanguage ile aynı liste).
+const ETIKET = /<[a-zA-Z](?:[^<>"]|"[^"]*")*>/g;
+const NITELIK_BAGI = /\sdata-i18n-(placeholder|content|aria-label|title|alt)="([^"]+)"/g;
+export const nitelikKacis = (metin) => String(metin).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export function esitle(html, sozluk) {
   let degisen = 0;
   const atlanan = [];
@@ -31,7 +36,20 @@ export function esitle(html, sozluk) {
     degisen++;
     return `<${etiket}${nitelik}>${hedef}</${etiket}>`;
   });
-  return { yeni, degisen, atlanan };
+  const son = yeni.replace(ETIKET, (etiket) => {
+    let sonuc = etiket;
+    for (const [, nitelik, anahtar] of etiket.matchAll(NITELIK_BAGI)) {
+      if (sozluk[anahtar] === undefined) continue;
+      const deger = nitelikKacis(sozluk[anahtar]);
+      sonuc = sonuc.replace(new RegExp(`(\\s${nitelik}=")([^"]*)(")`), (tum, bas, eski, kapa) => {
+        if (eski === deger) return tum;
+        degisen++;
+        return bas + deger + kapa;
+      });
+    }
+    return sonuc;
+  });
+  return { yeni: son, degisen, atlanan };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

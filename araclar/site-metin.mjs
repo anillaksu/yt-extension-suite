@@ -246,7 +246,23 @@ const M = {
   s2LkHata: ['Polar\'a şu an ulaşılamadı. Biraz sonra tekrar dene.', 'Couldn\'t reach Polar right now. Please try again shortly.', 'No se pudo contactar con Polar. Inténtalo de nuevo en un momento.', 'Polar ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.'],
 
   // --- Yasal sayfalar ---
-  s2GeriMagaza: ['← Mağazaya dön', '← Back to the store', '← Volver a la tienda', '← Zurück zum Shop']
+  s2GeriMagaza: ['← Mağazaya dön', '← Back to the store', '← Volver a la tienda', '← Zurück zum Shop'],
+
+  // --- Sekme başlığı, meta açıklama ve etiketler (öğe içinde görünmeyen metinler) ---
+  s2Menu: ['Menü', 'Menu', 'Menú', 'Menü'],
+  s2Kaldir: ['Kaldır', 'Remove', 'Quitar', 'Entfernen'],
+  s2tAnaBaslik: ['Anıl Aksu Studio — Zen Cinema ve Clean Capture', 'Anıl Aksu Studio — Zen Cinema and Clean Capture', 'Anıl Aksu Studio — Zen Cinema y Clean Capture', 'Anıl Aksu Studio — Zen Cinema und Clean Capture'],
+  s2tAnaAciklama: ['Sakin, işe yarayan tarayıcı eklentileri: YouTube için Zen Cinema ve tam sayfa ekran görüntüsü için Clean Capture. Veriler cihazda kalır, lisans bir kez alınır.', 'Calm, useful browser extensions: Zen Cinema for YouTube and Clean Capture for full-page screenshots. Your data stays on your device; you pay for a license once.', 'Extensiones de navegador tranquilas y útiles: Zen Cinema para YouTube y Clean Capture para capturas de página completa. Tus datos se quedan en tu dispositivo; la licencia se paga una vez.', 'Ruhige, nützliche Browser-Erweiterungen: Zen Cinema für YouTube und Clean Capture für Ganzseiten-Screenshots. Deine Daten bleiben auf deinem Gerät; die Lizenz zahlst du einmal.'],
+  s2tMagBaslik: ['Mağaza — Anıl Aksu Studio', 'Store — Anıl Aksu Studio', 'Tienda — Anıl Aksu Studio', 'Shop — Anıl Aksu Studio'],
+  s2tMagAciklama: ['Zen Cinema Pro ve Clean Capture Pro ömür boyu lisansları. Ödeme Polar üzerinden, üyelik gerekmez.', 'Lifetime licenses for Zen Cinema Pro and Clean Capture Pro. Payment through Polar, no account needed.', 'Licencias de por vida de Zen Cinema Pro y Clean Capture Pro. Pago a través de Polar, sin cuenta.', 'Lebenslange Lizenzen für Zen Cinema Pro und Clean Capture Pro. Zahlung über Polar, kein Konto nötig.'],
+  s2tZenBaslik: ['Zen Cinema — YouTube için sinema görünümü ve video defteri', 'Zen Cinema — cinema view and video notebook for YouTube', 'Zen Cinema — vista de cine y cuaderno de vídeo para YouTube', 'Zen Cinema — Kinoansicht und Video-Notizbuch für YouTube'],
+  s2tZenAciklama: ['YouTube\'u sayfa içinde sakin bir sinemaya çevirir; saniyeye bağlı not, kare ve altyazı satırını bir deftere kaydeder, o anı anan yorumları gösterir.', 'Turns YouTube into a calm in-page cinema; saves timestamped notes, frames and subtitle lines to a notebook and shows the comments that mention that moment.', 'Convierte YouTube en un cine tranquilo dentro de la página; guarda en un cuaderno notas, fotogramas y subtítulos ligados al segundo y muestra los comentarios sobre ese momento.', 'Macht aus YouTube ein ruhiges Kino direkt auf der Seite; speichert sekundengenaue Notizen, Standbilder und Untertitelzeilen in ein Notizbuch und zeigt Kommentare zu diesem Moment.'],
+  s2tCcBaslik: ['Clean Capture — tam sayfa ekran görüntüsü ve PDF', 'Clean Capture — full-page screenshots and PDF', 'Clean Capture — capturas de página completa y PDF', 'Clean Capture — Ganzseiten-Screenshots und PDF'],
+  s2tCcAciklama: ['Web sayfalarını tek parça yakalar; PNG, JPEG ya da çok sayfalı PDF olarak kaydeder. Yakalama tamamen tarayıcıda olur.', 'Captures web pages in one piece and saves them as PNG, JPEG or multi-page PDF. Capture happens entirely in your browser.', 'Captura páginas web de una sola pieza y las guarda como PNG, JPEG o PDF de varias páginas. La captura ocurre por completo en tu navegador.', 'Erfasst Webseiten in einem Stück und speichert sie als PNG, JPEG oder mehrseitiges PDF. Die Aufnahme läuft komplett im Browser.'],
+  s2tGizlilikBaslik: ['Gizlilik Politikası', 'Privacy Policy', 'Política de privacidad', 'Datenschutzerklärung'],
+  s2tGizlilikAciklama: ['Gizlilik Politikası — Anıl Aksu Studio', 'Privacy Policy — Anıl Aksu Studio', 'Política de privacidad — Anıl Aksu Studio', 'Datenschutzerklärung — Anıl Aksu Studio'],
+  s2tKosulBaslik: ['Kullanım ve Satış Koşulları', 'Terms of Use and Sale', 'Términos de uso y venta', 'Nutzungs- und Verkaufsbedingungen'],
+  s2tKosulAciklama: ['Kullanım ve Satış Koşulları — Anıl Aksu Studio', 'Terms of Use and Sale — Anıl Aksu Studio', 'Términos de uso y venta — Anıl Aksu Studio', 'Nutzungs- und Verkaufsbedingungen — Anıl Aksu Studio']
 };
 
 const DILLER = ['tr', 'en', 'es', 'de'];

@@ -100,6 +100,19 @@ for (const sayfa of SAYFALAR) {
 }
 dogrula("en az bir sayfada statik metin bozulabildi", bozulan > 0);
 
+// Statik nitelikler de (data-i18n-<nitelik>) i18n tr olmalı: meta açıklama ve aria-label bozulunca aynı kural.
+for (const [sayfa, nitelik] of [["zen-cinema-pro/index.html", "content"], ["store.html", "aria-label"]]) {
+  const yol = path.join(KOPYA, sayfa);
+  const html = readFileSync(yol, "utf8");
+  const kalip = new RegExp(`(\\s${nitelik}=")[^"]*(" data-i18n-${nitelik}=")`);
+  dogrula(`${sayfa}: bozulacak ${nitelik} niteliği var`, kalip.test(html));
+  writeFileSync(yol, html.replace(kalip, "$1BOZUK STATİK NİTELİK$2"), "utf8");
+  const k = kos(true);
+  dogrula(`${sayfa} (${nitelik}) bozuk: --kontrol çıkış 1, yalnız bu sayfa`, k.cikis === 1 && ayni(k.degisen, [sayfa]), k.metin);
+  const n = kos(false);
+  dogrula(`${sayfa} (${nitelik}): normal koşu eski hâline getirdi`, n.cikis === 0 && readFileSync(yol, "utf8") === html, n.metin);
+}
+
 // Fiyat değişince --kontrol'ün sözlüğü de yeni fiyatı kullanmalı: fiyat anahtarını yalnız data-i18n ile
 // gösteren bir sayfa, normal koşudakiyle aynı biçimde bildirilmeli.
 const fiyatSayfasi = SAYFALAR.find((s) => s === "terms/index.html") ?? SAYFALAR[0];

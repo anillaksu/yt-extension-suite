@@ -87,6 +87,27 @@ try {
       || (x.dil === 'en' && (x.yazilar !== 'Articles · Blog' || x.notlar.some((n) => n !== 'Release notes'))));
     ok(`${sayfa}: html lang ve bağlantı metinleri dile uyuyor`, yanlis.length === 0, JSON.stringify(yanlis));
   }
+  // Öğe içinde görünmeyen metinler (sekme başlığı, meta açıklama, aria-label, title, alt): seçili dilde açılır,
+  // Türkçeye dönünce ilk hâline gelir. Sepet çekmecesi dolu: sonradan üretilen etiketler de ölçülür.
+  const gorunmeyen = () => d.evaluate(() => [document.title, document.querySelector('meta[name=description]').content,
+    ...[...document.querySelectorAll('[aria-label],[title],img[alt]')].flatMap((e) => ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a)))].filter(Boolean));
+  // Marka adı ve iki dilli seçici etiketi her dilde aynıdır.
+  const turkce = (v) => v !== 'Dil / Language' && /[çğışöüÇĞİŞÖÜ]|Sepet|Kapat/.test(v.replaceAll('Anıl', ''));
+  let dil0 = 'tr';
+  await d.evaluateOnNewDocument(() => { localStorage.setItem('suite_cart', JSON.stringify([{ id: 'clean_capture', slug: 'clean_capture', icon: '', priceTry: 1, priceUsd: 1, qty: 1 }])); });
+  for (const sayfa of SAYFALAR) {
+    await d.goto(URL0 + sayfa, { waitUntil: 'networkidle2' });
+    await d.evaluate((x) => applyLanguage(x), dil0);
+    const trOnce = await gorunmeyen();
+    await d.evaluate(() => localStorage.setItem('suite_lang', 'en'));
+    await d.reload({ waitUntil: 'networkidle2' });
+    const acilis = await gorunmeyen();
+    const kalan = [...new Set(acilis.filter(turkce))];
+    ok(`${sayfa}: EN açılışta başlık, açıklama ve etiketlerde Türkçe yok`, kalan.length === 0 && acilis.includes('Remove'), JSON.stringify(kalan));
+    await d.evaluate(() => applyLanguage('tr'));
+    const trSonra = await gorunmeyen();
+    ok(`${sayfa}: TR'ye dönünce başlık, açıklama ve etiketler ilk hâlinde`, JSON.stringify(trSonra) === JSON.stringify(trOnce) && trSonra.includes('Kaldır'), JSON.stringify(trSonra.filter((v) => !trOnce.includes(v))));
+  }
   await d.close();
   await p.evaluate(() => applyLanguage('tr'));
 

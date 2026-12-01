@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { nitelikKacis } from './metin-esitle.mjs';
 
 const KOK = 'C:\\Users\\anil\\yt-extension-suite';
 const oku = (y) => fs.readFileSync(path.join(KOK, y), 'utf8');
@@ -16,6 +17,8 @@ vm.createContext(ctx); vm.runInContext(oku('i18n.js') + '\nthis.T = TRANSLATIONS
 const TR = ctx.T.tr;
 const t = (k) => { if (TR[k] == null) throw new Error('i18n anahtarı yok: ' + k); return TR[k]; };
 const i = (k, etiket = 'span', ek = '') => `<${etiket} data-i18n="${k}"${ek ? ' ' + ek : ''}>${t(k)}</${etiket}>`;
+// Çevrilen nitelik: statik değer tr; dil değişince i18n.js data-i18n-<nitelik> anahtarından yeniden yazar.
+const nit = (nitelik, k) => `${nitelik}="${nitelikKacis(t(k))}" data-i18n-${nitelik}="${k}"`;
 const urun = JSON.parse(oku('urunler.json')).urunler;
 // Yalnız USD (Polar USD tahsil eder; urun-senkron alanIcerigi ile aynı biçim olmalı).
 const fiyat = (slug) => `$${urun[slug].fiyat.usd.toFixed(2)}`;
@@ -59,6 +62,7 @@ function kur(slug, sinif = 'birincil', simge = true, ekStil = '') {
 const MARKA_SVG = `<svg class="marka-isaret" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352E26"/><stop offset="1" stop-color="#16130F"/></linearGradient><radialGradient id="mi" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C987" stop-opacity=".9"/><stop offset="1" stop-color="#D9A864" stop-opacity="0"/></radialGradient></defs><rect x=".5" y=".5" width="33" height="33" rx="10" fill="url(#mz)" stroke="rgba(255,240,220,.16)"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="7" fill="url(#mi)"/><circle cx="17" cy="22" r="3.2" fill="#D9A864"/></svg>`;
 const FAVICON = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#1F1B16"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="22" r="3.6" fill="#D9A864"/></svg>`);
 
+// baslik, aciklama: i18n anahtarı (sekme başlığı ve meta açıklama da dile uyar).
 function bas({ baslik, aciklama, k, aktif, ek = '' }) {
   const v = (y) => `${k}${y}?v=${hash(y)}`;
   const menu = [['urunler', '/store/index.html#eklentiler', 's2NavUrunler'], ['zen', '/store/zen-cinema-pro/', null, 'Zen Cinema'], ['cc', '/store/screen-pdf-capture/', null, 'Clean Capture'], ['magaza', '/store/', 's2NavMagaza'], ['lisans', '/store/#lisans', 's2NavLisans']];
@@ -67,8 +71,8 @@ function bas({ baslik, aciklama, k, aktif, ek = '' }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${baslik}</title>
-  <meta name="description" content="${aciklama}">
+  ${i(baslik, 'title')}
+  <meta name="description" ${nit('content', aciklama)}>
   <meta name="theme-color" content="#12100D">
   <link rel="icon" href="${FAVICON}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,11 +98,11 @@ function bas({ baslik, aciklama, k, aktif, ek = '' }) {
 ${menu.map(([ad, href, key, ad2]) => `        <a href="${href}"${ad === aktif ? ' class="aktif" aria-current="page"' : ''}${key ? ` data-i18n="${key}">${t(key)}` : `>${ad2}`}</a>`).join('\n')}
       </nav>
       <div class="ust-arac">
-        <button class="cart-nav-btn" onclick="openCart()" aria-label="${t('s2Sepet')}">${IKON.sepet}<span class="yazi" data-i18n="s2Sepet">${t('s2Sepet')}</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
+        <button class="cart-nav-btn" onclick="openCart()" ${nit('aria-label', 's2Sepet')}>${IKON.sepet}<span class="yazi" data-i18n="s2Sepet">${t('s2Sepet')}</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
         <select id="lang-switch" class="lang-select-dropdown" onchange="applyLanguage(this.value)" aria-label="Dil / Language">
           <option value="tr">TR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option>
         </select>
-        <button class="menu-ac" aria-label="Menü" aria-expanded="false"><span></span></button>
+        <button class="menu-ac" ${nit('aria-label', 's2Menu')} aria-expanded="false"><span></span></button>
       </div>
     </div>
   </header>
@@ -142,10 +146,10 @@ function son() {
   </footer>
 
   <div class="cart-drawer-overlay" id="cart-overlay" onclick="closeCart()"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="${t('s2Sepet')}">
+  <aside class="cart-drawer" id="cart-drawer" ${nit('aria-label', 's2Sepet')}>
     <div class="cart-drawer-header">
       <div class="cart-drawer-title">${i('navCart')}</div>
-      <button class="cart-close-btn" onclick="closeCart()" aria-label="${t('s2Kapat')}">✕</button>
+      <button class="cart-close-btn" onclick="closeCart()" ${nit('aria-label', 's2Kapat')}>✕</button>
     </div>
     <div class="cart-drawer-body" id="cart-drawer-items"></div>
     <div class="cart-drawer-footer">
@@ -156,7 +160,7 @@ function son() {
 
   <div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeCheckoutModal()" aria-label="${t('s2Kapat')}">✕</button>
+      <button class="modal-close" onclick="closeCheckoutModal()" ${nit('aria-label', 's2Kapat')}>✕</button>
       ${i('s2CheckoutBaslik', 'h3')}
       ${i('s2CheckoutAlt', 'p')}
       <div class="modal-ozet" id="checkout-order-summary"></div>
@@ -181,7 +185,7 @@ function son() {
 
   <div class="modal-overlay" id="order-success-modal" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeSuccessModal()" aria-label="${t('s2Kapat')}">✕</button>
+      <button class="modal-close" onclick="closeSuccessModal()" ${nit('aria-label', 's2Kapat')}>✕</button>
       <div id="order-success-details"></div>
       <button onclick="closeSuccessModal()" class="btn-secondary" style="margin-top: 20px;" data-i18n="successCloseBtn">${t('successCloseBtn')}</button>
     </div>
@@ -203,7 +207,7 @@ const sahne = (k1, k2, rozet, buz = false, dil = false) => {
 const tikli = (anahtarlar, buz = false) => `<ul class="tikli${buz ? ' buz' : ''}">${anahtarlar.map((k) => `<li data-i18n="${k}">${t(k)}</li>`).join('')}</ul>`;
 const kartIkon = (ikon, bk, mk, ek = '', buz = false) => `<article class="kart" data-belir><div class="simge-kutu${buz ? ' buz' : ''}">${ikon}</div>${i(bk, 'h3')}${i(mk, 'p')}${ek}</article>`;
 const kisayol = (...t) => `<div class="kisayol">${t.map((x) => `<kbd>${x}</kbd>`).join('')}</div>`;
-const sepetDugme = (slug) => `<button onclick="addToCart('${slug}')" class="btn-cart-action price-cart" aria-label="${t('s2SepeteEkle')}" title="${t('s2SepeteEkle')}">${IKON.sepet}</button>`;
+const sepetDugme = (slug) => `<button onclick="addToCart('${slug}')" class="btn-cart-action price-cart" ${nit('aria-label', 's2SepeteEkle')} ${nit('title', 's2SepeteEkle')}>${IKON.sepet}</button>`;
 
 const LISANS = `
   <section class="bolum cizgili" id="lisans">
@@ -225,7 +229,7 @@ const LISANS = `
 // ---------------- Ana sayfa ----------------
 function anaSayfa() {
   const k = '/store/';
-  return bas({ baslik: 'Anıl Aksu Studio — Zen Cinema ve Clean Capture', aciklama: 'Sakin, işe yarayan tarayıcı eklentileri: YouTube için Zen Cinema ve tam sayfa ekran görüntüsü için Clean Capture. Veriler cihazda kalır, lisans bir kez alınır.', k, aktif: '' }) + `
+  return bas({ baslik: 's2tAnaBaslik', aciklama: 's2tAnaAciklama', k, aktif: '' }) + `
   <main>
     <section class="kahraman">
       <div class="kap">
@@ -327,7 +331,7 @@ function magaza() {
           </div>
         </div>`;
   const satir = (key, u, p) => `<tr><td data-i18n="${key}">${t(key)}</td>${[u, p].map((x) => x === true ? '<td class="var">✓</td>' : x === false ? '<td class="yok">—</td>' : `<td${x.pro ? ' class="pro"' : ''} data-i18n="${x.k}">${t(x.k)}</td>`).join('')}</tr>`;
-  return bas({ baslik: 'Mağaza — Anıl Aksu Studio', aciklama: 'Zen Cinema Pro ve Clean Capture Pro ömür boyu lisansları. Ödeme Polar üzerinden, üyelik gerekmez.', k, aktif: 'magaza' }) + `
+  return bas({ baslik: 's2tMagBaslik', aciklama: 's2tMagAciklama', k, aktif: 'magaza' }) + `
   <main>
     <section class="kahraman orta">
       <div class="kap">
@@ -400,9 +404,9 @@ ${LISANS}
 // ---------------- Zen Cinema ----------------
 function zen() {
   const k = '/store/';
-  const g = (n, ad, key, genis) => `<figure${genis ? ' class="genis"' : ''} data-belir><img data-dil-src="${k}assets/zen-cinema/v110-{dil}-${n}-${ad}.jpg" src="${k}assets/zen-cinema/v110-tr-${n}-${ad}.jpg" alt="${t(key)}" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="${key}">${t(key)}</figcaption></figure>`;
+  const g = (n, ad, key, genis) => `<figure${genis ? ' class="genis"' : ''} data-belir><img data-dil-src="${k}assets/zen-cinema/v110-{dil}-${n}-${ad}.jpg" src="${k}assets/zen-cinema/v110-tr-${n}-${ad}.jpg" ${nit('alt', key)} width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="${key}">${t(key)}</figcaption></figure>`;
   const Z = cws('yt_accelerator');
-  return bas({ baslik: 'Zen Cinema — YouTube için sinema görünümü ve video defteri', aciklama: 'YouTube\'u sayfa içinde sakin bir sinemaya çevirir; saniyeye bağlı not, kare ve altyazı satırını bir deftere kaydeder, o anı anan yorumları gösterir.', k, aktif: 'zen' }) + `
+  return bas({ baslik: 's2tZenBaslik', aciklama: 's2tZenAciklama', k, aktif: 'zen' }) + `
   <main>
     <section class="kahraman">
       <div class="kap">
@@ -529,9 +533,9 @@ function zen() {
 function cc() {
   const k = '/store/';
   const CWS = cws('clean_capture').url;
-  const g = (dosya, key, genis) => `<figure${genis ? ' class="genis"' : ''} data-belir><img src="${k}assets/clean-capture/${dosya}.jpg" alt="${t(key)}" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="${key}">${t(key)}</figcaption></figure>`;
+  const g = (dosya, key, genis) => `<figure${genis ? ' class="genis"' : ''} data-belir><img src="${k}assets/clean-capture/${dosya}.jpg" ${nit('alt', key)} width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="${key}">${t(key)}</figcaption></figure>`;
   const izin = [['activeTab', 's2cIz1'], ['scripting', 's2cIz2'], ['debugger', 's2cIz3'], ['downloads', 's2cIz4'], ['offscreen', 's2cIz5'], ['storage', 's2cIz6']];
-  return bas({ baslik: 'Clean Capture — tam sayfa ekran görüntüsü ve PDF', aciklama: 'Web sayfalarını tek parça yakalar; PNG, JPEG ya da çok sayfalı PDF olarak kaydeder. Yakalama tamamen tarayıcıda olur.', k, aktif: 'cc' }) + `
+  return bas({ baslik: 's2tCcBaslik', aciklama: 's2tCcAciklama', k, aktif: 'cc' }) + `
   <main>
     <section class="kahraman">
       <div class="kap">
@@ -634,11 +638,12 @@ function cc() {
 
 // ---------------- Yasal sayfalar: gövde eski dosyadan alınır, satır içi stiller temizlenir ----------------
 // Yasal gövde tek kaynaktan: D:\extension\legal\*.html (YAYIN-SOZLESMESI.md). Burada yalnız sayfa kabuğu eklenir, metin yamalanmaz.
-function yasal(kaynak, baslik, k) {
+// anahtar: i18n anahtar kökü (<anahtar>Baslik, <anahtar>Aciklama).
+function yasal(kaynak, anahtar, k) {
   let govde = kaynak.replace(/<!--[\s\S]*?-->/g, '').trim();
   if (!govde.startsWith('<h1') || !govde.includes('yasal-govde')) throw new Error('yasal kaynak biçimi beklenen gibi değil');
   govde = govde.replace('<h1', '<h1 style="font-size: clamp(34px, 4.6vw, 54px); margin-bottom: 10px;"');
-  return bas({ baslik, aciklama: baslik + ' — Anıl Aksu Studio', k, aktif: '' }) + `
+  return bas({ baslik: `${anahtar}Baslik`, aciklama: `${anahtar}Aciklama`, k, aktif: '' }) + `
   <main class="bolum" style="padding-top: clamp(40px, 6vw, 72px);">
     <div class="dar">
       <a href="/store/" class="fiyat-not" data-i18n="s2GeriMagaza">${t('s2GeriMagaza')}</a>
@@ -659,7 +664,7 @@ const CIKTI = {
 };
 // Yasal sayfalar: tek kaynak D:\extension\legal (gizlilik.html, kosullar.html).
 const YASAL = process.env.YASAL_KAYNAK || 'D:\\extension\\legal';
-for (const [y, b, dosya] of [['privacy/index.html', 'Gizlilik Politikası', 'gizlilik.html'], ['terms/index.html', 'Kullanım ve Satış Koşulları', 'kosullar.html'], ['privacy.html', 'Gizlilik Politikası', 'gizlilik.html'], ['terms.html', 'Kullanım ve Satış Koşulları', 'kosullar.html']]) {
+for (const [y, b, dosya] of [['privacy/index.html', 's2tGizlilik', 'gizlilik.html'], ['terms/index.html', 's2tKosul', 'kosullar.html'], ['privacy.html', 's2tGizlilik', 'gizlilik.html'], ['terms.html', 's2tKosul', 'kosullar.html']]) {
   CIKTI[y] = yasal(fs.readFileSync(path.join(YASAL, dosya), 'utf8'), b, '/store/');
 }
 for (const [y, h] of Object.entries(CIKTI)) {

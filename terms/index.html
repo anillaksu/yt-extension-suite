@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kullanım ve Satış Koşulları</title>
-  <meta name="description" content="Kullanım ve Satış Koşulları — Anıl Aksu Studio">
+  <title data-i18n="s2tKosulBaslik">Kullanım ve Satış Koşulları</title>
+  <meta name="description" content="Kullanım ve Satış Koşulları — Anıl Aksu Studio" data-i18n-content="s2tKosulAciklama">
   <meta name="theme-color" content="#12100D">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2034%22%3E%3Crect%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%231F1B16%22%2F%3E%3Cpath%20d%3D%22M8.5%2022.5a8.5%208.5%200%200%201%2017%200%22%20fill%3D%22none%22%20stroke%3D%22%23EEE8DC%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2222%22%20r%3D%223.6%22%20fill%3D%22%23D9A864%22%2F%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/store/site.css?v=e516845b">
-  <script src="/store/i18n.js?v=bf1079b7" defer></script>
+  <script src="/store/i18n.js?v=23c7374a" defer></script>
   <script src="/store/catalog.js?v=d6466181" defer></script>
-  <script src="/store/cart.js?v=c0eb45f9" defer></script>
+  <script src="/store/cart.js?v=2fe0c26c" defer></script>
   <script src="/store/site.js?v=e24e8521" defer></script>
 </head>
 <body>
@@ -34,11 +34,11 @@
         <a href="/store/#lisans" data-i18n="s2NavLisans">Lisansım</a>
       </nav>
       <div class="ust-arac">
-        <button class="cart-nav-btn" onclick="openCart()" aria-label="Sepet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="yazi" data-i18n="s2Sepet">Sepet</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
+        <button class="cart-nav-btn" onclick="openCart()" aria-label="Sepet" data-i18n-aria-label="s2Sepet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="yazi" data-i18n="s2Sepet">Sepet</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
         <select id="lang-switch" class="lang-select-dropdown" onchange="applyLanguage(this.value)" aria-label="Dil / Language">
           <option value="tr">TR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option>
         </select>
-        <button class="menu-ac" aria-label="Menü" aria-expanded="false"><span></span></button>
+        <button class="menu-ac" aria-label="Menü" data-i18n-aria-label="s2Menu" aria-expanded="false"><span></span></button>
       </div>
     </div>
   </header>
@@ -122,10 +122,10 @@
   </footer>
 
   <div class="cart-drawer-overlay" id="cart-overlay" onclick="closeCart()"></div>
-  <aside class="cart-drawer" id="cart-drawer" aria-label="Sepet">
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Sepet" data-i18n-aria-label="s2Sepet">
     <div class="cart-drawer-header">
       <div class="cart-drawer-title"><span data-i18n="navCart">Sepetim</span></div>
-      <button class="cart-close-btn" onclick="closeCart()" aria-label="Kapat">✕</button>
+      <button class="cart-close-btn" onclick="closeCart()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
     </div>
     <div class="cart-drawer-body" id="cart-drawer-items"></div>
     <div class="cart-drawer-footer">
@@ -136,7 +136,7 @@
 
   <div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeCheckoutModal()" aria-label="Kapat">✕</button>
+      <button class="modal-close" onclick="closeCheckoutModal()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
       <h3 data-i18n="s2CheckoutBaslik">Siparişi tamamla</h3>
       <p data-i18n="s2CheckoutAlt">Üyelik gerekmez. Ödemeden sonra anahtarın Polar müşteri portalında hazır olur; eklentinin lisans alanına yapıştırırsın.</p>
       <div class="modal-ozet" id="checkout-order-summary"></div>
@@ -161,7 +161,7 @@
 
   <div class="modal-overlay" id="order-success-modal" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeSuccessModal()" aria-label="Kapat">✕</button>
+      <button class="modal-close" onclick="closeSuccessModal()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
       <div id="order-success-details"></div>
       <button onclick="closeSuccessModal()" class="btn-secondary" style="margin-top: 20px;" data-i18n="successCloseBtn">Tamamla ve Kapat</button>
     </div>

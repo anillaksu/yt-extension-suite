@@ -232,6 +232,20 @@ const TRANSLATIONS = {
     s2LkGecersiz: "Bu anahtar Polar'da geçerli bir lisans olarak bulunamadı. Kopyala-yapıştır ile girdiğinden emin ol; sorun sürerse support@forfor.site.",
     s2LkHata: "Polar'a şu an ulaşılamadı. Biraz sonra tekrar dene.",
     s2GeriMagaza: "← Mağazaya dön",
+    s2Menu: "Menü",
+    s2Kaldir: "Kaldır",
+    s2tAnaBaslik: "Anıl Aksu Studio — Zen Cinema ve Clean Capture",
+    s2tAnaAciklama: "Sakin, işe yarayan tarayıcı eklentileri: YouTube için Zen Cinema ve tam sayfa ekran görüntüsü için Clean Capture. Veriler cihazda kalır, lisans bir kez alınır.",
+    s2tMagBaslik: "Mağaza — Anıl Aksu Studio",
+    s2tMagAciklama: "Zen Cinema Pro ve Clean Capture Pro ömür boyu lisansları. Ödeme Polar üzerinden, üyelik gerekmez.",
+    s2tZenBaslik: "Zen Cinema — YouTube için sinema görünümü ve video defteri",
+    s2tZenAciklama: "YouTube'u sayfa içinde sakin bir sinemaya çevirir; saniyeye bağlı not, kare ve altyazı satırını bir deftere kaydeder, o anı anan yorumları gösterir.",
+    s2tCcBaslik: "Clean Capture — tam sayfa ekran görüntüsü ve PDF",
+    s2tCcAciklama: "Web sayfalarını tek parça yakalar; PNG, JPEG ya da çok sayfalı PDF olarak kaydeder. Yakalama tamamen tarayıcıda olur.",
+    s2tGizlilikBaslik: "Gizlilik Politikası",
+    s2tGizlilikAciklama: "Gizlilik Politikası — Anıl Aksu Studio",
+    s2tKosulBaslik: "Kullanım ve Satış Koşulları",
+    s2tKosulAciklama: "Kullanım ve Satış Koşulları — Anıl Aksu Studio",
   pwylNoLicense: "Bu bir bağıştır ve eklenti lisansı içermez. Lisanslar yukarıdaki üç üründedir.",
   bagisTekTitle: "☕ Tek Seferlik Destek",
   bagisTekDesc: "Tek bir ödeme. Bağışınız lisans içermez.",
@@ -728,6 +742,20 @@ const TRANSLATIONS = {
     s2LkGecersiz: "This key wasn't found as a valid license on Polar. Make sure you pasted it exactly; if it persists, write to support@forfor.site.",
     s2LkHata: "Couldn't reach Polar right now. Please try again shortly.",
     s2GeriMagaza: "← Back to the store",
+    s2Menu: "Menu",
+    s2Kaldir: "Remove",
+    s2tAnaBaslik: "Anıl Aksu Studio — Zen Cinema and Clean Capture",
+    s2tAnaAciklama: "Calm, useful browser extensions: Zen Cinema for YouTube and Clean Capture for full-page screenshots. Your data stays on your device; you pay for a license once.",
+    s2tMagBaslik: "Store — Anıl Aksu Studio",
+    s2tMagAciklama: "Lifetime licenses for Zen Cinema Pro and Clean Capture Pro. Payment through Polar, no account needed.",
+    s2tZenBaslik: "Zen Cinema — cinema view and video notebook for YouTube",
+    s2tZenAciklama: "Turns YouTube into a calm in-page cinema; saves timestamped notes, frames and subtitle lines to a notebook and shows the comments that mention that moment.",
+    s2tCcBaslik: "Clean Capture — full-page screenshots and PDF",
+    s2tCcAciklama: "Captures web pages in one piece and saves them as PNG, JPEG or multi-page PDF. Capture happens entirely in your browser.",
+    s2tGizlilikBaslik: "Privacy Policy",
+    s2tGizlilikAciklama: "Privacy Policy — Anıl Aksu Studio",
+    s2tKosulBaslik: "Terms of Use and Sale",
+    s2tKosulAciklama: "Terms of Use and Sale — Anıl Aksu Studio",
   pwylNoLicense: "This is a donation and does not include an extension license. Licenses are in the three products above.",
   bagisTekTitle: "☕ One-time Support",
   bagisTekDesc: "A single payment. Your donation includes no license.",
@@ -1206,6 +1234,20 @@ const TRANSLATIONS = {
     s2LkGecersiz: "Esta clave no figura como licencia válida en Polar. Asegúrate de pegarla exacta; si sigue, escribe a support@forfor.site.",
     s2LkHata: "No se pudo contactar con Polar. Inténtalo de nuevo en un momento.",
     s2GeriMagaza: "← Volver a la tienda",
+    s2Menu: "Menú",
+    s2Kaldir: "Quitar",
+    s2tAnaBaslik: "Anıl Aksu Studio — Zen Cinema y Clean Capture",
+    s2tAnaAciklama: "Extensiones de navegador tranquilas y útiles: Zen Cinema para YouTube y Clean Capture para capturas de página completa. Tus datos se quedan en tu dispositivo; la licencia se paga una vez.",
+    s2tMagBaslik: "Tienda — Anıl Aksu Studio",
+    s2tMagAciklama: "Licencias de por vida de Zen Cinema Pro y Clean Capture Pro. Pago a través de Polar, sin cuenta.",
+    s2tZenBaslik: "Zen Cinema — vista de cine y cuaderno de vídeo para YouTube",
+    s2tZenAciklama: "Convierte YouTube en un cine tranquilo dentro de la página; guarda en un cuaderno notas, fotogramas y subtítulos ligados al segundo y muestra los comentarios sobre ese momento.",
+    s2tCcBaslik: "Clean Capture — capturas de página completa y PDF",
+    s2tCcAciklama: "Captura páginas web de una sola pieza y las guarda como PNG, JPEG o PDF de varias páginas. La captura ocurre por completo en tu navegador.",
+    s2tGizlilikBaslik: "Política de privacidad",
+    s2tGizlilikAciklama: "Política de privacidad — Anıl Aksu Studio",
+    s2tKosulBaslik: "Términos de uso y venta",
+    s2tKosulAciklama: "Términos de uso y venta — Anıl Aksu Studio",
   pwylNoLicense: "Esta es una donación y no incluye licencia de la extensión. Las licencias están en los tres productos de arriba.",
   bagisTekTitle: "☕ Apoyo único",
   bagisTekDesc: "Un solo pago. Tu donación no incluye licencia.",
@@ -1685,6 +1727,20 @@ const TRANSLATIONS = {
     s2LkGecersiz: "Dieser Schlüssel ist bei Polar keine gültige Lizenz. Prüfe, ob du ihn exakt eingefügt hast; sonst schreib an support@forfor.site.",
     s2LkHata: "Polar ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",
     s2GeriMagaza: "← Zurück zum Shop",
+    s2Menu: "Menü",
+    s2Kaldir: "Entfernen",
+    s2tAnaBaslik: "Anıl Aksu Studio — Zen Cinema und Clean Capture",
+    s2tAnaAciklama: "Ruhige, nützliche Browser-Erweiterungen: Zen Cinema für YouTube und Clean Capture für Ganzseiten-Screenshots. Deine Daten bleiben auf deinem Gerät; die Lizenz zahlst du einmal.",
+    s2tMagBaslik: "Shop — Anıl Aksu Studio",
+    s2tMagAciklama: "Lebenslange Lizenzen für Zen Cinema Pro und Clean Capture Pro. Zahlung über Polar, kein Konto nötig.",
+    s2tZenBaslik: "Zen Cinema — Kinoansicht und Video-Notizbuch für YouTube",
+    s2tZenAciklama: "Macht aus YouTube ein ruhiges Kino direkt auf der Seite; speichert sekundengenaue Notizen, Standbilder und Untertitelzeilen in ein Notizbuch und zeigt Kommentare zu diesem Moment.",
+    s2tCcBaslik: "Clean Capture — Ganzseiten-Screenshots und PDF",
+    s2tCcAciklama: "Erfasst Webseiten in einem Stück und speichert sie als PNG, JPEG oder mehrseitiges PDF. Die Aufnahme läuft komplett im Browser.",
+    s2tGizlilikBaslik: "Datenschutzerklärung",
+    s2tGizlilikAciklama: "Datenschutzerklärung — Anıl Aksu Studio",
+    s2tKosulBaslik: "Nutzungs- und Verkaufsbedingungen",
+    s2tKosulAciklama: "Nutzungs- und Verkaufsbedingungen — Anıl Aksu Studio",
   pwylNoLicense: "Dies ist eine Spende und enthält keine Erweiterungslizenz. Lizenzen gibt es in den drei Produkten oben.",
   bagisTekTitle: "☕ Einmalige Unterstützung",
   bagisTekDesc: "Eine einzelne Zahlung. Ihre Spende enthält keine Lizenz.",
@@ -1964,11 +2020,13 @@ function applyLanguage(lang) {
     }
   });
 
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (dict[key]) {
-      el.placeholder = dict[key];
-    }
+  // data-i18n-<nitelik>="anahtar": öğe içi dışındaki metinler (alan ipucu, meta açıklama, ekran okuyucu etiketi,
+  // balon yazısı, görsel alt metni). Yeni nitelik buraya ve araclar/metin-esitle.mjs listesine eklenir.
+  ['placeholder', 'content', 'aria-label', 'title', 'alt'].forEach(nitelik => {
+    document.querySelectorAll(`[data-i18n-${nitelik}]`).forEach(el => {
+      const key = el.getAttribute(`data-i18n-${nitelik}`);
+      if (dict[key]) el.setAttribute(nitelik, dict[key]);
+    });
   });
 
   const selectEl = document.getElementById('lang-switch');

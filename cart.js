@@ -131,6 +131,7 @@ function renderCartDrawer() {
 
   const emptyText = typeof t === 'function' ? t('cartEmpty') : 'Sepetinizde henüz ürün bulunmuyor.';
   const exploreText = typeof t === 'function' ? t('cartExploreStore') : 'Mağazayı İncele →';
+  const removeText = typeof t === 'function' ? t('s2Kaldir') : 'Kaldır';
 
   if (cart.length === 0) {
     drawerBody.innerHTML = `
@@ -159,7 +160,7 @@ function renderCartDrawer() {
           <span style="font-weight: 700;">${item.qty}</span>
           <button onclick="updateQty('${item.id}', 1)" style="background: #302A23; border: none; color: #fff; width: 24px; height: 24px; border-radius: 6px; cursor: pointer;">+</button>
         </div>
-        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')" title="Kaldır">✕</button>
+        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')" title="${removeText}" aria-label="${removeText}">✕</button>
       </div>
     `;
   });
