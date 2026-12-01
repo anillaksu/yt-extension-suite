@@ -54,8 +54,19 @@ function katalogAnahtari(kayit) {
 // Saklanan sepetten yalnız ürün kimliği ve adet alınır; fiyat, simge ve ödeme bağlantısı katalogdan gelir
 // (saklanan kopya eskir). Katalogda artık olmayan ürün sepetten düşer. Katalog yüklenemediyse kayıt olduğu
 // gibi durur ki sepet silinmesin; o durumda fiyat gösterilmez ve sepetten ödeme açılmaz.
+// Okunamayan kayıt (bozuk JSON, dizi değil) betiği durdurmaz: uyarı yazılır, boş sepetle açılır.
 function sepetiYukle() {
-  const kayitlar = JSON.parse(localStorage.getItem('suite_cart') || '[]');
+  let kayitlar = null;
+  try {
+    kayitlar = JSON.parse(localStorage.getItem('suite_cart') || '[]');
+  } catch (e) {
+    console.warn('[sepet] saklanan sepet çözülemedi:', e);
+  }
+  if (!Array.isArray(kayitlar)) {
+    console.warn('[sepet] saklanan sepet okunamadı, boş sepetle açılıyor');
+    return [];
+  }
+  kayitlar = kayitlar.filter(Boolean);
   if (!hasCatalog()) return kayitlar;
   return kayitlar.flatMap((kayit) => {
     const anahtar = katalogAnahtari(kayit);

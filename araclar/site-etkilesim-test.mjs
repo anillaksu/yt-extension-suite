@@ -289,6 +289,33 @@ try {
     ok('katalog yok: eski fiyat gösterilmez, ödeme açılmaz, saklanan sepet durur', odeme.length === 0 && !sonuc.pencere && sonuc.araToplam === '—' && !/\$|NaN/.test(sonuc.cekmece) && /kataloğu yüklenemedi/.test(sonuc.cekmece) && /kataloğu yüklenemedi/.test(sonuc.toast) && sonuc.sepet === 2, JSON.stringify({ odeme, ...sonuc }));
   });
 
+  // Okunamayan sepet kaydı betiği durdurmaz: boş sepetle açılır, tekli "Satın Al" çalışır.
+  {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      const bozukHata = [];
+      n.on('pageerror', (e) => bozukHata.push(e.message));
+      await n.setRequestInterception(true);
+      n.on('request', (r) => (r.url().startsWith(URL0) ? r.continue() : r.abort()));
+      await n.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
+      const sonuclar = [];
+      for (const kayit of ['bozuk', '{}', 'null', '[null]']) {
+        await n.evaluate((x) => localStorage.setItem('suite_cart', x), kayit);
+        await n.reload({ waitUntil: 'networkidle2' });
+        sonuclar.push(await n.evaluate((x) => {
+          try {
+            openCheckoutModal('clean_capture');
+            const pencere = document.getElementById('checkout-modal').classList.contains('active');
+            addToCart('clean_capture', false);
+            return { kayit: x, pencere, sepet: cart.length };
+          } catch (e) { return { kayit: x, hata: e.message }; }
+        }, kayit));
+      }
+      ok('okunamayan sepet kaydı: sayfa açılır, satın alma ve sepete ekleme çalışır', bozukHata.length === 0 && sonuclar.every((x) => x.pencere && x.sepet === 1), JSON.stringify({ sonuclar, bozukHata }));
+    } finally { await baglam.close(); }
+  }
+
   // Telefon: menü
   const t = await b.newPage();
   await t.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
