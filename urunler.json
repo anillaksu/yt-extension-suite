@@ -12,23 +12,23 @@
         "url": "https://chromewebstore.google.com/detail/jipjbbmkfedkaaecnfmnfigdjildnmek",
         "yayinda": true
       },
-      "surum": "1.2.0",
-      "son_guncelleme": "2026-10-09",
+      "surum": "1.3.0",
+      "son_guncelleme": "2026-12-01",
       "manifest_surum": "1.3.0",
       "son_notlar": {
-        "surum": "1.2.0",
-        "yayin_tarihi": "2026-10-09",
+        "surum": "1.3.0",
+        "yayin_tarihi": "2026-12-01",
         "ozet": {
-          "tr": "Altı renk teması: Kehribar ve Gece ücretsiz, dördü Pro.",
-          "en": "Six color themes: Amber and Night free, four with Pro."
+          "tr": "Notu paylaş: defterdeki bir notu video bağlantısı ve zaman damgasıyla tek tıkla kopyala.",
+          "en": "Share note: copy any notebook entry with its video link and timestamp in one click."
         },
         "degisiklikler": [
-          "Renk teması seçici (açılır pencere): Kehribar, Gece, Yosun, Gül, Mor, Grafit",
-          "Kehribar ve Gece ücretsiz; Yosun, Gül, Mor, Grafit Pro (kilitli temaya tıklayınca Pro notu)",
-          "Tema YouTube katmanı, sinema perdesi, defter, hoş geldin ve açılır pencerede anında uygulanır (lib/temalar.js tek kaynak)",
-          "Her temada okunabilirlik ≥ 4.5:1 (WCAG AA), test: scripts/zen-tema-testi.mjs"
+          "Defterdeki her not ve altyazı satırında \"Notu paylaş\" düğmesi (kare girdilerinde yalnız metin kısmı): panoya alıntı, video başlığı · zaman ve youtu.be?t= bağlantısı kopyalanır",
+          "Ücretsiz sürümde metnin sonuna tek satır imza eklenir; Pro'da imza yoktur",
+          "Kopyalama kullanıcı tıklamasıyla çalışır; yeni izin ve ağ isteği yok, hiçbir şey tarayıcıdan çıkmaz",
+          "Düğme klavyeyle çalışır, odak halkası görünür; arayüz metinleri en/tr/es/de"
         ],
-        "yazi": "https://forfor.site/yazilar/zen-cinema-1-2-0/",
+        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-0/",
         "tum_notlar": "https://forfor.site/surumler/#zen-cinema"
       },
       "logo": "assets/logos/yt_accelerator.png"
@@ -44,21 +44,23 @@
         "url": "https://chromewebstore.google.com/detail/flmplfhmicdkkanjojbmgjjmmcmfaalh",
         "yayinda": true
       },
-      "surum": "1.2.1",
-      "son_guncelleme": "2026-11-16",
+      "surum": "1.2.2",
+      "son_guncelleme": "2026-11-29",
       "manifest_surum": "1.2.2",
       "son_notlar": {
-        "surum": "1.2.1",
-        "yayin_tarihi": "2026-11-17",
+        "surum": "1.2.2",
+        "yayin_tarihi": "2026-11-29",
         "ozet": {
-          "tr": "Mağaza adı \"Screenshot\" sözcüğünü içerecek şekilde güncellendi; işlev aynı.",
-          "en": "Store name now includes \"Screenshot\"; functionality unchanged."
+          "tr": "JPEG indirmesi gerçekten JPEG; PDF üst ve alt satırında Türkçe harfler doğru basılır; güncellemede ayarlar korunur, klavye kısayolu seçili biçimi kullanır.",
+          "en": "JPEG downloads are real JPEG files; PDF header and footer print Turkish letters correctly; updates keep your settings and keyboard shortcuts use the selected format."
         },
         "degisiklikler": [
-          "Chrome Web Store adı \"Clean Full Page Screenshot & PDF Capture Pro\" oldu (mağaza aramasında bulunurluk); eklentinin işlevi değişmedi",
-          "Eklenti adı 4 dilde (en, tr, es, de) güncellendi; Polar ürün adı değişmedi"
+          "Açılır pencerede JPEG seçip doğrudan indirince dosya gerçekten JPEG olur (önceden .jpg adlı PNG iniyordu); saydam alanlar beyaz basılır, çevrilemezse indirme yapılmaz",
+          "Pro PDF üst ve alt satırında ş, ğ, ı, İ gibi harfler doğru basılır; bu harfleri içeren satır görüntü olarak eklenir (o satır seçilebilir metin değildir)",
+          "Eklenti ya da tarayıcı güncellemesi ayarlarını artık varsayılana döndürmez; yalnız eksik ayar yazılır",
+          "Klavye kısayoluyla yakalama, açılır pencerede seçili biçimi kullanır (önceden hep PNG iniyordu); PDF seçiliyken Pro yoksa yakalama yapılmaz, Pro sayfası açılır"
         ],
-        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-1/",
+        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-2/",
         "tum_notlar": "https://forfor.site/surumler/#clean-capture"
       },
       "logo": "assets/logos/clean_capture.png"

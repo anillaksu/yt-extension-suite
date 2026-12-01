@@ -149,7 +149,8 @@ for (const [slug, u] of Object.entries(URUNLER)) {
     // Sözleşme §3.4: site yalnız Chrome Web Store'da YAYINDA olan sürümü gösterir (manifest sürümü incelemede olabilir).
     const yayinda = SURUMLER.filter((s) => s.urun === slug && s.durum === "yayinda").sort((a, b) => surumKarsilastir(b.surum, a.surum))[0];
     kayitUrun.surum = yayinda ? yayinda.surum : null;
-    kayitUrun.son_guncelleme = yayinda ? yayinda.tarih : null;
+    // Müşteriye gösterilen "güncelleme" günü yayın günüdür; kayıt günü (tarih) mağaza onayından haftalar önce olabilir.
+    kayitUrun.son_guncelleme = yayinda ? (yayinda.yayin_tarihi ?? yayinda.tarih) : null;
     kayitUrun.manifest_surum = m.version;
     // Sürüm notları (yenilikler): surumler.json yayındaki kaydından; mağaza ve ana site aynı kaynaktan konuşur.
     kayitUrun.son_notlar = yayinda

@@ -31,7 +31,7 @@ const kayit = { products: [urun("yt_accelerator", 19.99), urun("clean_capture", 
 json(KAYIT, kayit);
 json(path.join(GECICI, "katalog", "surumler.json"), {
   urunler: {},
-  surumler: ["yt_accelerator", "clean_capture"].map((u) => ({ urun: u, surum: "1.0.0", durum: "yayinda", tarih: "2026-01-01", ozet: "deneme", degisiklikler: [] })),
+  surumler: ["yt_accelerator", "clean_capture"].map((u) => ({ urun: u, surum: "1.0.0", durum: "yayinda", tarih: "2026-01-01", ...(u === "yt_accelerator" ? { yayin_tarihi: "2026-02-02" } : {}), ozet: "deneme", degisiklikler: [] })),
 });
 const ortam = { ...process.env, URUN_KAYIT: KAYIT };
 for (const [degisken, ad] of [["KAYNAK_ZEN", "zen"], ["KAYNAK_CAPTURE", "capture"]]) {
@@ -69,6 +69,13 @@ const ilk = kos(false);
 dogrula("hazırlık: normal koşu çıkış 0", ilk.cikis === 0, ilk.metin);
 const temiz = kos(true);
 dogrula("temiz kopya: --kontrol çıkış 0", temiz.cikis === 0 && temiz.degisen.length === 0, temiz.metin);
+
+// "Güncelleme" günü mağazada yayın günüdür (yayin_tarihi), kayıt günü (tarih) değil; yayin_tarihi yoksa tarih.
+const guncelleme = JSON.parse(readFileSync(path.join(KOPYA, "urunler.json"), "utf8")).urunler;
+dogrula("güncelleme günü = yayin_tarihi (kayıt günü değil)", guncelleme.yt_accelerator.son_guncelleme === "2026-02-02", `bulunan: ${guncelleme.yt_accelerator.son_guncelleme}`);
+dogrula("yayin_tarihi yoksa güncelleme günü = tarih", guncelleme.clean_capture.son_guncelleme === "2026-01-01", `bulunan: ${guncelleme.clean_capture.son_guncelleme}`);
+const zenSayfa = readFileSync(path.join(KOPYA, "zen-cinema-pro/index.html"), "utf8");
+dogrula("ürün sayfası yayın gününü gösterir", zenSayfa.includes('<time datetime="2026-02-02">2026-02-02</time>'));
 
 // Her sayfada tek bir statik metni boz: yalnız o sayfa bildirilmeli
 const sozluk = turkceSozluk();
