@@ -244,8 +244,8 @@ function odemeDugmesiSifirla() {
   odemeDugmesiIlk = null;
 }
 
-// Polar'dan geri tuşuyla dönen sayfa bellekten aynen gelir (kilitli düğme, açık pencere). Pencere kapatılır:
-// checkoutItems yönlendirmeden önce boşaldığı için aynı pencereden ikinci gönderim yanlış ürüne giderdi.
+// Polar'dan geri tuşuyla dönen sayfa bellekten aynen gelir (kilitli düğme, açık pencere). Pencere kapatılır;
+// müşteri ödemeyi yeniden kendisi başlatır.
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted || odemeDugmesiIlk === null) return;
   odemeDugmesiSifirla();
@@ -305,7 +305,7 @@ function openCheckoutModal(singleProductId = null) {
     }
     modal.classList.add('active');
     if (typeof window.trackEvent === 'function') {
-      window.trackEvent('Ecommerce', 'checkout_modal_opened', (checkoutItems[0]?.id || 'bundle_suite'));
+      window.trackEvent('Ecommerce', 'checkout_modal_opened', checkoutItems[0].id);
     }
   }
 }
@@ -314,6 +314,9 @@ function closeCheckoutModal() {
   const modal = document.getElementById('checkout-modal');
   if (modal) modal.classList.remove('active');
 }
+
+// Sepetten başlatılan ödemenin ürün kimlikleri (localStorage).
+const BEKLEYEN_ODEME = 'suite_checkout_pending';
 
 // Checkout Submission — doğrudan Polar'ın gerçek checkout linkine gider.
 // Hiçbir ara backend çağrısı yok; buy.polar.sh dışında hiçbir adrese POST atılmaz.
@@ -336,15 +339,15 @@ async function submitCheckout(event) {
 
   // checkoutItems modal acilirken doldurulur (openCheckoutModal) — tekli
   // "Satin Al" icin kalici sepetten BAGIMSIZDIR (Faz 4 bug duzeltmesi).
-  const item = checkoutItems[0] || cart[0] || DB.bundle_suite;
+  // Yedek ürün YOK: müşteri seçmediği bir ürünün (sepetteki başka ürün, paket) ödemesine gönderilmez.
+  const item = checkoutItems[0];
   if (!item) {
     if (btnSubmit) { btnSubmit.disabled = false; }
     showToast('⚠️ ' + ceviri('s2SpBaglantiYok', 'Ödeme bağlantısı bulunamadı. Lütfen mağazadan tekrar deneyin.'));
     return;
   }
   const directCheckoutUrl = item.checkoutUrl
-    || DB[item.productId || item.id]?.checkoutUrl
-    || DB.bundle_suite?.checkoutUrl;
+    || DB[item.productId || item.id]?.checkoutUrl;
   // ASLA tanımsız bir adrese yönlendirme. Eskiden burası "undefined"e
   // gidebiliyordu; kullanıcı ödeme ekranı yerine 404 alıyordu.
   if (!directCheckoutUrl) {
@@ -365,14 +368,24 @@ async function submitCheckout(event) {
 
   const checkoutUrlWithEmail = email ? `${directCheckoutUrl}?customer_email=${encodeURIComponent(email)}` : directCheckoutUrl;
 
-  // Sadece GERCEKTEN checkout edilen sey sepet ise (tekli "Satin Al" degil)
-  // sepeti temizle — tekli akista kalici sepete hic dokunulmamisti.
+  // Sepet burada TEMİZLENMEZ: müşteri ödemeden vazgeçip dönebilir. Yalnız sepet akışında
+  // ödemeye gidenler not edilir; tekli "Satın Al" eski notu siler (kalıcı sepete dokunmaz).
   if (checkoutItems === cart) {
-    cart = [];
-    saveCart();
+    localStorage.setItem(BEKLEYEN_ODEME, JSON.stringify(checkoutItems.map(i => i.id)));
+  } else {
+    localStorage.removeItem(BEKLEYEN_ODEME);
   }
-  checkoutItems = [];
   window.location.href = checkoutUrlWithEmail;
+}
+
+// Başarılı dönüşte (?success=true) yalnız sepetten ödenen ürünler çıkar.
+function odenenleriSepettenCikar() {
+  const kayit = localStorage.getItem(BEKLEYEN_ODEME);
+  if (!kayit) return;
+  localStorage.removeItem(BEKLEYEN_ODEME);
+  const odenen = JSON.parse(kayit);
+  cart = cart.filter(i => !odenen.includes(i.id));
+  saveCart();
 }
 
 // order-success-modal artık otomatik açılmıyor (bkz. DOMContentLoaded), ama
@@ -532,6 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (urlParams.get('success') === 'true') {
     const urun = urlParams.get('product') || '';
     window.history.replaceState({}, document.title, window.location.pathname);
+    odenenleriSepettenCikar();
     if (typeof window.trackEvent === 'function') {
       window.trackEvent('Ecommerce', 'purchase_success', urun || 'unknown', 0);
     }

@@ -183,6 +183,63 @@ try {
   await g.evaluate(() => applyLanguage('tr'));
   await g.close();
 
+  // Sepetin ömrü: ödemeden vazgeçen müşterinin sepeti durur; yalnız başarılı dönüş (?success=true) sepetten
+  // ödenen ürünü çıkarır. Her senaryo temiz tarayıcı bağlamında koşar.
+  const sepetSenaryosu = async (senaryo) => {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      n.on('pageerror', (e) => hatalar.push(e.message));
+      const odeme = [];
+      await n.setRequestInterception(true);
+      n.on('request', (r) => { const u = r.url(); if (u.startsWith(URL0)) return r.continue(); if (u.includes('buy.polar.sh')) { odeme.push(u); return r.respond({ status: 200, contentType: 'text/html', body: 'polar' }); } r.abort(); });
+      const magaza = (ek = '') => n.goto(URL0 + '/store/' + ek, { waitUntil: 'networkidle2' });
+      const sepet = () => n.evaluate(() => JSON.parse(localStorage.getItem('suite_cart') || '[]').map((i) => i.slug + ':' + i.qty).join(','));
+      // urun verilirse tekli "Satın al", verilmezse sepet akışı.
+      const ode = async (urun) => {
+        await n.evaluate((u) => { openCheckoutModal(u); document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true; }, urun || null);
+        await Promise.all([n.waitForNavigation(), n.evaluate(() => { setTimeout(submitCheckout, 50); })]);
+      };
+      await magaza();
+      await n.evaluate(() => addToCart('clean_capture', false));
+      return await senaryo({ n, magaza, sepet, ode, odeme });
+    } finally { await baglam.close(); }
+  };
+  await sepetSenaryosu(async ({ n, magaza, sepet, ode }) => {
+    await ode();
+    await magaza();
+    const vazgecti = await sepet();
+    ok('ödemeden vazgeçip dönünce sepetteki ürün duruyor', vazgecti === 'clean_capture:1', vazgecti);
+    // Ödeme beklerken sepete eklenen başka ürün başarılı dönüşte kalır.
+    await n.evaluate(() => addToCart('yt_accelerator', false));
+    await magaza('?success=true');
+    const sonra = await sepet();
+    const rozet = await n.$eval('#nav-cart-badge', (e) => e.textContent.trim());
+    ok('başarılı dönüş: yalnız ödenen ürün sepetten çıkar, rozet güncel', sonra === 'yt_accelerator:1' && rozet === '1', `${sonra} rozet=${rozet}`);
+    await n.evaluate(() => addToCart('clean_capture', false));
+    await magaza('?success=true');
+    const ikinci = await sepet();
+    ok('başarılı dönüş adresi yeniden açılınca sepet silinmez', ikinci === 'yt_accelerator:1,clean_capture:1', ikinci);
+  });
+  await sepetSenaryosu(async ({ magaza, sepet, ode }) => {
+    await ode(); await magaza();
+    await ode('yt_accelerator'); await magaza('?success=true');
+    const sonuc = await sepet();
+    ok('vazgeçilen sepet ödemesinden sonra tekli satın alma sepete dokunmaz', sonuc === 'clean_capture:1', sonuc);
+  });
+  await sepetSenaryosu(async ({ n, sepet, odeme }) => {
+    // Ödenecek liste boşsa ya da ürünün bağlantısı yoksa başka ürünün (sepet, paket) ödemesine gidilmez.
+    const toastlar = await n.evaluate(async () => {
+      document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true;
+      const toast = () => document.getElementById('portal-toast').innerText;
+      checkoutItems = []; await submitCheckout(); const bos = toast();
+      checkoutItems = [{ id: 'yok' }]; await submitCheckout();
+      return [bos, toast()];
+    });
+    await bekle(500);
+    ok('ödenecek ürün ya da bağlantı yoksa yönlendirme yok, uyarı var, sepet duruyor', odeme.length === 0 && /bulunamadı/.test(toastlar[0]) && /üretilemedi/.test(toastlar[1]) && await sepet() === 'clean_capture:1', JSON.stringify({ odeme, toastlar }));
+  });
+
   // Telefon: menü
   const t = await b.newPage();
   await t.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
