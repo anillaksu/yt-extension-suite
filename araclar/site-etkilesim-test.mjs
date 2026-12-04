@@ -70,7 +70,7 @@ try {
   const bos = await p.evaluate(() => ['en', 'es', 'de'].flatMap((d) => { applyLanguage(d); return [...document.querySelectorAll('[data-i18n]')].filter((e) => !e.textContent.trim()).map((e) => d + ':' + e.dataset.i18n); }));
   ok('ES/DE/EN: boş kalan metin yok', bos.length === 0, bos.slice(0, 5).join(', '));
   // Her sayfa, her dilde: html lang o dil; Türkçe dışında büyük harf Türkçe kuralla yapılmaz, Türkçe bağlantı metni kalmaz.
-  const SAYFALAR = ['/store/', '/store/index.html', '/store/zen-cinema-pro/', '/store/screen-pdf-capture/', '/store/privacy/', '/store/terms/', '/store/privacy.html', '/store/terms.html'];
+  const SAYFALAR = ['/store/', '/store/index.html', '/store/zen-cinema-pro/', '/store/screen-pdf-capture/', '/store/peekdrop/', '/store/privacy/', '/store/terms/', '/store/privacy.html', '/store/terms.html'];
   const d = await b.newPage();
   await d.setRequestInterception(true);
   d.on('request', (r) => { const u = r.url(); if (!u.startsWith(URL0) && !u.includes('fonts.g')) return r.abort(); r.continue(); });
@@ -330,6 +330,30 @@ try {
   await t.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
   const sss = await t.evaluate(() => { const d = document.querySelectorAll('.sss details')[1]; d.querySelector('summary').click(); return d.open; });
   ok('SSS: soruya dokununca açılıyor', sss);
+  // Peekdrop: ödeme yalnız sitedeki pencereden (doğrudan buy.polar.sh bağlantısı yok), kurulum CWS yayınına kadar "incelemede".
+  {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      n.on('pageerror', (e) => hatalar.push(e.message));
+      const odeme = [];
+      await n.setRequestInterception(true);
+      n.on('request', (r) => { const u = r.url(); if (u.startsWith(URL0)) return r.continue(); if (u.includes('buy.polar.sh')) { odeme.push(u); return r.respond({ status: 200, contentType: 'text/html', body: 'polar' }); } r.abort(); });
+      await n.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('suite_lang', 'tr'); } catch (e) {} });
+      await n.goto(URL0 + '/store/peekdrop/', { waitUntil: 'networkidle2' });
+      const dogrudan = await n.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => /buy\.polar\.sh/.test(a.href)).length);
+      ok('Peekdrop sayfası: doğrudan buy.polar.sh bağlantısı yok', dogrudan === 0, String(dogrudan));
+      const kur = await n.evaluate(() => ({ cws: [...document.querySelectorAll('a[href*="chromewebstore.google.com"]')].length, inceleme: document.querySelectorAll('.inceleme').length }));
+      ok('Peekdrop sayfası: CWS yayınlanana kadar kurulum "incelemede" (CWS bağlantısı yok)', kur.cws === 0 && kur.inceleme >= 1, JSON.stringify(kur));
+      await n.click('.eylemler button.birincil');
+      await bekle(500);
+      const pencere = await n.$eval('#checkout-modal', (e) => ({ acik: e.classList.contains('active'), ozet: e.querySelector('#checkout-order-summary').textContent, toplam: e.querySelector('#checkout-total-amount').textContent }));
+      ok('Peekdrop: Satın al ödeme penceresini açar, ürün adı ve $9.99', pencere.acik && /Peekdrop Pro/.test(pencere.ozet) && /9\.99/.test(pencere.toplam), JSON.stringify(pencere));
+      await n.evaluate(() => { document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true; });
+      await Promise.all([n.waitForNavigation(), n.evaluate(() => { setTimeout(submitCheckout, 50); })]);
+      ok('Peekdrop: Ödemeye geç Peekdrop Polar bağlantısına gider', odeme.length === 1 && /polar_cl_YSJUCBnx/.test(odeme[0]), odeme.join(' | '));
+    } finally { await baglam.close(); }
+  }
   ok('JS hatası yok', hatalar.length === 0, hatalar.join(' | '));
 } catch (e) { kaldi++; console.log('✗ TEST DURDU: ' + e.message); }
 await b.close(); s.close();

@@ -8,7 +8,7 @@ import path from "node:path";
 import vm from "node:vm";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const SAYFALAR = ["index.html", "store.html", "zen-cinema-pro/index.html", "screen-pdf-capture/index.html", "privacy/index.html", "terms/index.html"];
+export const SAYFALAR = ["index.html", "store.html", "zen-cinema-pro/index.html", "screen-pdf-capture/index.html", "peekdrop/index.html", "privacy/index.html", "terms/index.html"];
 
 export function turkceSozluk() {
   const kod = readFileSync(path.join(KOK, "i18n.js"), "utf8") + "\n;globalThis.__T = TRANSLATIONS;";

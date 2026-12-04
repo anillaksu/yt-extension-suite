@@ -74,6 +74,30 @@ const PRODUCTS_DB = {
     "url": "/store/",
     "polarPriceId": "7c1c6aee-8853-47cd-94e3-e792cbd0aecd",
     "checkoutUrl": "https://buy.polar.sh/polar_cl_wTAMpilwQZu65m8fhARB6uWAr6d0MUmNOm3Es0eFlWc"
+  },
+  "peekdrop": {
+    "id": "c54c89da-d9a9-41b2-ba9a-78ac4c0c3dd6",
+    "slug": "peekdrop",
+    "productId": "c54c89da-d9a9-41b2-ba9a-78ac4c0c3dd6",
+    "nameKey": "s2PdAd",
+    "icon": "👀",
+    "priceTry": null,
+    "priceUsd": 9.99,
+    "url": "/peekdrop/",
+    "polarPriceId": "6a389d48-c3c6-47bf-a387-b04c3a0cb2b6",
+    "checkoutUrl": "https://buy.polar.sh/polar_cl_YSJUCBnxrKuhfhbpV9riQghdhqOLhnPlzv5Lh40X5lX"
+  },
+  "c54c89da-d9a9-41b2-ba9a-78ac4c0c3dd6": {
+    "id": "c54c89da-d9a9-41b2-ba9a-78ac4c0c3dd6",
+    "slug": "peekdrop",
+    "productId": "c54c89da-d9a9-41b2-ba9a-78ac4c0c3dd6",
+    "nameKey": "s2PdAd",
+    "icon": "👀",
+    "priceTry": null,
+    "priceUsd": 9.99,
+    "url": "/peekdrop/",
+    "polarPriceId": "6a389d48-c3c6-47bf-a387-b04c3a0cb2b6",
+    "checkoutUrl": "https://buy.polar.sh/polar_cl_YSJUCBnxrKuhfhbpV9riQghdhqOLhnPlzv5Lh40X5lX"
   }
 };
 

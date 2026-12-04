@@ -347,7 +347,7 @@ function magaza() {
     <section class="bolum" style="padding-top: 0;">
       <div class="kap">
         <div class="grid-3">
-        <!-- GEN:PRODUCTS:START -->${kart({ slug: 'yt_accelerator', logo: ['yt_accelerator'], ad: 'Zen Cinema Pro', tag: 's2ZenTag', ozet: 's2ZenOzet', ozellikler: ['s2ZenK1', 's2ZenK2', 's2ZenK3', 's2ZenK4', 's2ZenK5'], detay: '/store/zen-cinema-pro/' })}${kart({ slug: 'clean_capture', logo: ['clean_capture'], ad: 'Clean Capture Pro', tag: 's2CcTag', ozet: 's2CcOzet', ozellikler: ['s2CcK1', 's2CcK2', 's2CcK3', 's2CcK4', 's2CcK5'], detay: '/store/screen-pdf-capture/' })}${kart({ slug: 'bundle_suite', logo: ['yt_accelerator', 'clean_capture'], ad: 'Zen Cinema + Clean Capture', tag: 's2PaketTag', ozet: 's2PaketAlt', ozellikler: ['s2PaketK1', 's2PaketK2', 's2PaketK3', 's2PaketK4'], featured: true })}
+        <!-- GEN:PRODUCTS:START -->${kart({ slug: 'yt_accelerator', logo: ['yt_accelerator'], ad: 'Zen Cinema Pro', tag: 's2ZenTag', ozet: 's2ZenOzet', ozellikler: ['s2ZenK1', 's2ZenK2', 's2ZenK3', 's2ZenK4', 's2ZenK5'], detay: '/store/zen-cinema-pro/' })}${kart({ slug: 'clean_capture', logo: ['clean_capture'], ad: 'Clean Capture Pro', tag: 's2CcTag', ozet: 's2CcOzet', ozellikler: ['s2CcK1', 's2CcK2', 's2CcK3', 's2CcK4', 's2CcK5'], detay: '/store/screen-pdf-capture/' })}${kart({ slug: 'bundle_suite', logo: ['yt_accelerator', 'clean_capture'], ad: 'Zen Cinema + Clean Capture', tag: 's2PaketTag', ozet: 's2PaketAlt', ozellikler: ['s2PaketK1', 's2PaketK2', 's2PaketK3', 's2PaketK4'], featured: true })}${kart({ slug: 'peekdrop', logo: ['peekdrop'], ad: 'Peekdrop Pro', tag: 's2PdTag', ozet: 's2PdOzet', ozellikler: ['s2PdK1', 's2PdK2', 's2PdK3', 's2PdK4', 's2PdK5'], detay: '/store/peekdrop/' })}
         <!-- GEN:PRODUCTS:END -->
         </div>
       </div>
@@ -636,6 +636,136 @@ function cc() {
 ` + son();
 }
 
+// ---------------- Peekdrop ----------------
+// Ödeme: yalnız sitedeki #checkout-modal (openCheckoutModal); doğrudan buy.polar.sh bağlantısı yok.
+// Kurulum: CWS'te yayında değilse kur() "incelemede" düğmesi verir; yayına geçince urun-senkron registry'den açar.
+function peekdrop() {
+  const k = '/store/';
+  const S = 'peekdrop';
+  const g = (dosya, key, genis) => `<figure${genis ? ' class="genis"' : ''} data-belir><img data-dil-src="${k}assets/peekdrop/{dil}-${dosya}.png" src="${k}assets/peekdrop/tr-${dosya}.png" ${nit('alt', key)} width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="${key}">${t(key)}</figcaption></figure>`;
+  const P = cws(S);
+  const izin = [['alarms', 's2PdIz1'], ['notifications', 's2PdIz2'], ['offscreen', 's2PdIz3'], ['storage', 's2PdIz4'], ['scripting', 's2PdIz5'], ['activeTab', 's2PdIz6'], ['optional_host_permissions', 's2PdIz7']];
+  return bas({ baslik: 's2tPdBaslik', aciklama: 's2tPdAciklama', k, aktif: '' }) + `
+  <main>
+    <section class="kahraman">
+      <div class="kap">
+        <div>
+          <img class="urun-kahraman-simge" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
+          <span class="etiket" data-i18n="s2PdEtiket">${t('s2PdEtiket')}</span>
+          ${i('s2PdBaslik', 'h1')}
+          ${i('s2PdGiris', 'p', 'class="giris"')}
+          <div class="eylemler">
+            <button onclick="openCheckoutModal('${S}')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span> · <b class="dugme-fiyat" data-urun="${S}" data-urun-alan="fiyat">${fiyat(S)}</b></button>
+            ${kur(S, 'ikincil')}
+          </div>
+          <div class="not">${i('s2HubNot2')}${i('s2PdNot1')}${i('s2zNot3')}</div>
+        </div>
+        ${sahne([`${k}assets/peekdrop/{dil}-2-price.png`, 'Peekdrop'], [`${k}assets/peekdrop/{dil}-1-watch.png`, 'Peekdrop'], '', false, true)}
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2PdHEtiket">${t('s2PdHEtiket')}</span>
+          ${i('s2PdHBaslik', 'h2')}
+          ${i('s2PdHAlt', 'p')}
+        </div>
+        <div class="izgara iki">
+          ${kartIkon(IKON.hedef, 's2PdH1B', 's2PdH1M')}
+          ${kartIkon(IKON.not, 's2PdH2B', 's2PdH2M')}
+          ${kartIkon(IKON.yorum, 's2PdH3B', 's2PdH3M')}
+          ${kartIkon(IKON.kalkan, 's2PdH4B', 's2PdH4M')}
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2PdGEtiket">${t('s2PdGEtiket')}</span>
+        </div>
+        <div class="galeri">
+          ${g('1-watch', 's2PdG1', true)}
+          ${g('2-price', 's2PdG2')}
+          ${g('3-diff', 's2PdG3')}
+          ${g('4-unread', 's2PdG4', true)}
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket" data-i18n="s2zPlanEtiket">${t('s2zPlanEtiket')}</span>
+          ${i('s2zPlanBaslik', 'h2')}
+        </div>
+        <div class="izgara iki" style="max-width: 900px; margin-inline: auto;">
+          <article class="kart" data-belir>
+            ${i('s2Ucretsiz', 'h3')}
+            <div class="fiyat" style="margin: 6px 0 4px;">$0</div>
+            ${tikli(['s2PdU1', 's2PdU2', 's2PdU3'])}
+            ${kur(S, 'ikincil', false, 'width: 100%;')}
+          </article>
+          <article class="kart" data-belir style="border-color: rgba(217,168,100,.4);">
+            ${i('s2Pro', 'h3')}
+            <div class="fiyat" style="margin: 6px 0 4px;" data-urun="${S}" data-urun-alan="fiyat">${fiyat(S)}</div>
+            ${tikli(['s2PdP1', 's2PdP2', 's2PdP3'])}
+            <div style="display: flex; gap: 8px;"><button onclick="openCheckoutModal('${S}')" class="dugme birincil" style="flex: 1;" data-i18n="s2SatinAl">${t('s2SatinAl')}</button>${sepetDugme(S)}</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2zSpecEtiket">${t('s2zSpecEtiket')}</span>
+          ${i('s2PdIzBaslik', 'h2')}
+          ${i('s2PdIzAlt', 'p')}
+        </div>
+        <dl class="ozellik-listesi" data-belir>
+          ${izin.map(([ad, key]) => `<div><dt><code>${ad}</code></dt><dd data-i18n="${key}">${t(key)}</dd></div>`).join('\n          ')}
+          <div><dt data-i18n="s2PdSinirB">${t('s2PdSinirB')}</dt><dd data-i18n="s2PdSinirM">${t('s2PdSinirM')}</dd></div>
+          <div><dt data-i18n="s2zS7">${t('s2zS7')}</dt><dd>${urun[S].surum
+            ? `<span data-urun="${S}" data-urun-alan="surum">${surum(S)}</span> · <span data-urun="${S}" data-urun-alan="guncelleme">${tarih(S)}</span>${notlar(S)}`
+            : `<span data-i18n="s2CwsInceleme">${t('s2CwsInceleme')}</span>`}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="bolum cizgili" id="kurulum">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket" data-i18n="s2zKurEtiket">${t('s2zKurEtiket')}</span>
+          ${i('s2KurBaslik', 'h2')}
+          ${i('s2zKurAlt', 'p')}
+        </div>
+        <div class="kart" data-belir style="padding: clamp(24px, 4vw, 40px);">
+          <div style="text-align: center; margin-bottom: 22px;">${P.yayinda
+            ? `<a href="${P.url}" target="_blank" rel="noopener" class="dugme birincil">${IKON.indir}<span data-i18n="s2cKur">${t('s2cKur')}</span></a>`
+            : `<span class="dugme birincil inceleme" aria-disabled="true"><span data-i18n="s2CwsInceleme">${t('s2CwsInceleme')}</span></span>${i('s2PdKurBekle', 'p', 'class="inceleme-not"')}`}</div>
+          <ol class="tikli" style="list-style: none;">${[1, 2, 3].map((n) => `<li data-i18n="s2KurA${n}">${t('s2KurA' + n)}</li>`).join('')}</ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum">
+      <div class="kap">
+        <div class="son-cagri" data-belir>
+          ${i('s2PdSonBaslik', 'h2')}
+          ${i('s2PdSonAlt', 'p')}
+          <div class="eylemler">
+            <button onclick="openCheckoutModal('${S}')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span>${ok}</button>
+            ${kur(S, 'ikincil', false)}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+` + son();
+}
+
 // ---------------- Yasal sayfalar: gövde eski dosyadan alınır, satır içi stiller temizlenir ----------------
 // Yasal gövde tek kaynaktan: D:\extension\legal\*.html (YAYIN-SOZLESMESI.md). Burada yalnız sayfa kabuğu eklenir, metin yamalanmaz.
 // anahtar: i18n anahtar kökü (<anahtar>Baslik, <anahtar>Aciklama).
@@ -660,7 +790,8 @@ const CIKTI = {
   'index.html': anaSayfa(),
   'store.html': magaza(),
   'zen-cinema-pro/index.html': zen(),
-  'screen-pdf-capture/index.html': cc()
+  'screen-pdf-capture/index.html': cc(),
+  'peekdrop/index.html': peekdrop()
 };
 // Yasal sayfalar: tek kaynak D:\extension\legal (gizlilik.html, kosullar.html).
 const YASAL = process.env.YASAL_KAYNAK || 'D:\\extension\\legal';

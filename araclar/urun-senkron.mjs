@@ -29,6 +29,9 @@ const URUNLER = {
   yt_accelerator: { ad: "Zen Cinema Pro", dizin: process.env.KAYNAK_ZEN || "D:/extension/zen-cinema/extension", fiyatAnahtarlari: ["p1Price", "ytBtnBuy"] },
   clean_capture: { ad: "Clean Full Page & PDF Capture Pro", dizin: process.env.KAYNAK_CAPTURE || "D:/extension/clean-full-page-pdf-capture/extension", fiyatAnahtarlari: ["p2Price", "capBtnBuy"] },
   bundle_suite: { ad: "Zen Cinema + Clean Capture Bundle", dizin: null, fiyatAnahtarlari: ["bundlePrice"] },
+  // bekleyen: registry'de status "pending" (CWS incelemesinde). Sayfa ve satın alma açılır, kurulum düğmesi "incelemede" kalır.
+  // catalog.js'i gen-catalog.js yalnız "live" ürünlerle üretir; bekleyen ürünün satın alma girdisi buradan eklenir (aşağıda 3. adım).
+  peekdrop: { ad: "Peekdrop Pro", dizin: process.env.KAYNAK_PEEKDROP || "D:/extension/page-change-watch/extension", fiyatAnahtarlari: [], bekleyen: true, nameKey: "s2PdAd" },
 };
 
 const arg = new Set(process.argv.slice(2));
@@ -136,10 +139,13 @@ const surumKarsilastir = (a, b) => { const x = a.split(".").map(Number), y = b.s
 // 1) Gerçeği topla
 const kayit = JSON.parse(readFileSync(KAYIT, "utf8").replace(/^\uFEFF/, ""));
 const veri = { kaynak: "catalog/registry.json + eklenti manifestleri", urunler: {} };
+const bekleyenKatalog = []; // status "pending" ürünlerin catalog.js girdileri
 for (const [slug, u] of Object.entries(URUNLER)) {
   const k = kayit.products.find((p) => p.slug === slug);
+  if (!k && u.bekleyen) { console.error(`uyarı: registry'de bekleyen ürün yok, atlandı: ${slug}`); continue; } // yayın öncesi ürün isteğe bağlıdır; live ürünler zorunlu kalır
   if (!k) throw new Error(`registry'de ürün yok: ${slug}`);
-  if (k.status !== "live") throw new Error(`ürün canlı değil (${k.status}): ${slug} — mağazada gösterilemez`);
+  if (k.status !== "live" && !(u.bekleyen && k.status === "pending")) throw new Error(`ürün canlı değil (${k.status}): ${slug} — mağazada gösterilemez`);
+  if (u.bekleyen && !(k.polar?.product_id && k.polar?.price_id && k.polar?.checkout_url)) throw new Error(`bekleyen ürünün Polar kaydı eksik: ${slug}`);
   const kayitUrun = { ad: u.ad, fiyat: { try: k.price.try, usd: k.price.usd }, odeme: k.polar?.checkout_url || null };
   // Kurulum yolu tek: Chrome Web Store. yayinda=false iken mağaza düğmesi "incelemede" der, tıklanmaz (zip verilmez).
   if (k.cws?.item_id) kayitUrun.cws = { url: `https://chromewebstore.google.com/detail/${k.cws.item_id}`, yayinda: k.cws.status === "published" };
@@ -170,6 +176,10 @@ for (const [slug, u] of Object.entries(URUNLER)) {
     }
   }
   veri.urunler[slug] = kayitUrun;
+  if (u.bekleyen) {
+    const girdi = { id: k.polar.product_id, slug, productId: k.polar.product_id, nameKey: u.nameKey, icon: k.icon, priceTry: k.price.try, priceUsd: k.price.usd, url: k.portal?.page, polarPriceId: k.polar.price_id, checkoutUrl: k.polar.checkout_url };
+    bekleyenKatalog.push(girdi);
+  }
 }
 
 // 2) urunler.json (herkese açık özet; anahtar/kimlik içermez)
@@ -184,6 +194,8 @@ yaz("catalog.js", (js) => {
     const v = veri.urunler[kayitDb.slug];
     if (v) { kayitDb.priceTry = v.fiyat.try; kayitDb.priceUsd = v.fiyat.usd; }
   }
+  // Bekleyen ürün: slug ve Polar ürün kimliği altında (live ürünlerle aynı iki anahtar); girdi her koşuda registry'den yeniden yazılır.
+  for (const g of bekleyenKatalog) { db[g.slug] = { ...g }; db[g.productId] = { ...g }; }
   return js.slice(0, bas) + JSON.stringify(db, null, 2) + js.slice(son);
 });
 

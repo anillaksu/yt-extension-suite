@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="s2tPdBaslik">Peekdrop — sayfa değişikliği ve fiyat düşüşü uyarıları</title>
+  <meta name="description" content="Bir sayfayı ya da bölümünü izler; metin değişince ya da fiyat düşünce bildirim verir. Kontroller tarayıcıda çalışır, hesap ve sunucu yok." data-i18n-content="s2tPdAciklama">
+  <meta name="theme-color" content="#12100D">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2034%22%3E%3Crect%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%231F1B16%22%2F%3E%3Cpath%20d%3D%22M8.5%2022.5a8.5%208.5%200%200%201%2017%200%22%20fill%3D%22none%22%20stroke%3D%22%23EEE8DC%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2222%22%20r%3D%223.6%22%20fill%3D%22%23D9A864%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/store/site.css?v=e516845b">
+  <script src="/store/i18n.js?v=ca697e1c" defer></script>
+  <script src="/store/catalog.js?v=e6d9da20" defer></script>
+  <script src="/store/cart.js?v=bbcea699" defer></script>
+  <script src="/store/site.js?v=e24e8521" defer></script>
+</head>
+<body>
+  <div class="alan-serit">
+    <div class="kap">
+      <a href="https://forfor.site/" class="ana-don"><span aria-hidden="true">←</span> forfor.site</a>
+      <span class="alan-ad"><i aria-hidden="true"></i><span data-i18n="s2MagazaAlan">Eklenti mağazası</span></span>
+    </div>
+  </div>
+  <header class="ust">
+    <div class="kap">
+      <a href="/store/index.html" class="marka" aria-label="Anıl Aksu Studio"><svg class="marka-isaret" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352E26"/><stop offset="1" stop-color="#16130F"/></linearGradient><radialGradient id="mi" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C987" stop-opacity=".9"/><stop offset="1" stop-color="#D9A864" stop-opacity="0"/></radialGradient></defs><rect x=".5" y=".5" width="33" height="33" rx="10" fill="url(#mz)" stroke="rgba(255,240,220,.16)"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="7" fill="url(#mi)"/><circle cx="17" cy="22" r="3.2" fill="#D9A864"/></svg><span>Anıl Aksu <small>Studio</small></span></a>
+      <nav class="menu" aria-label="Site">
+        <a href="/store/index.html#eklentiler" data-i18n="s2NavUrunler">Eklentiler</a>
+        <a href="/store/zen-cinema-pro/">Zen Cinema</a>
+        <a href="/store/screen-pdf-capture/">Clean Capture</a>
+        <a href="/store/" data-i18n="s2NavMagaza">Mağaza</a>
+        <a href="/store/#lisans" data-i18n="s2NavLisans">Lisansım</a>
+      </nav>
+      <div class="ust-arac">
+        <button class="cart-nav-btn" onclick="openCart()" aria-label="Sepet" data-i18n-aria-label="s2Sepet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><span class="yazi" data-i18n="s2Sepet">Sepet</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
+        <select id="lang-switch" class="lang-select-dropdown" onchange="applyLanguage(this.value)" aria-label="Dil / Language">
+          <option value="tr">TR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option>
+        </select>
+        <button class="menu-ac" aria-label="Menü" data-i18n-aria-label="s2Menu" aria-expanded="false"><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kahraman">
+      <div class="kap">
+        <div>
+          <img class="urun-kahraman-simge" src="/store/assets/logos/peekdrop.png" alt="Peekdrop" width="84" height="84">
+          <span class="etiket" data-i18n="s2PdEtiket">Yeni · Chrome eklentisi</span>
+          <h1 data-i18n="s2PdBaslik">Sayfa değişince <em class="vurgu">sen değil, o haber versin</em>.</h1>
+          <p data-i18n="s2PdGiris" class="giris">Bir sayfayı ya da yalnız tıkladığın bölümü izler; metin gerçekten değişince ya da fiyat düşünce bildirim gönderir. Kontroller tarayıcında çalışır: hesap yok, bizim sunucumuz yok.</p>
+          <div class="eylemler">
+            <button onclick="openCheckoutModal('peekdrop')" class="dugme birincil"><span data-i18n="s2SatinAl">Satın al</span> · <b class="dugme-fiyat" data-urun="peekdrop" data-urun-alan="fiyat">$9.99</b></button>
+            <a href="#kurulum" class="dugme ikincil inceleme"><span data-i18n="s2CwsInceleme">Chrome Web Store incelemesinde</span></a>
+          </div>
+          <div class="not"><span data-i18n="s2HubNot2">Hesap gerekmez</span><span data-i18n="s2PdNot1">Sunucu yok</span><span data-i18n="s2zNot3">Veriler cihazında</span></div>
+        </div>
+        <div class="sahne" aria-hidden="false">
+        <div class="isik"></div>
+        <div class="katman k1"><img data-dil-src="/store/assets/peekdrop/{dil}-2-price.png" src="/store/assets/peekdrop/tr-2-price.png" alt="Peekdrop" width="1280" height="800" loading="lazy" decoding="async"></div>
+        <div class="katman k2"><img data-dil-src="/store/assets/peekdrop/{dil}-1-watch.png" src="/store/assets/peekdrop/tr-1-watch.png" alt="Peekdrop" width="1280" height="800" fetchpriority="high" decoding="async"></div>
+        
+      </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2PdHEtiket">Neler yapar</span>
+          <h2 data-i18n="s2PdHBaslik">Gerçek değişiklikte haber verir</h2>
+          <p data-i18n="s2PdHAlt">Bir ürünün fiyatı, bir duyuru ya da bir stok bilgisi için sayfayı tekrar tekrar açma.</p>
+        </div>
+        <div class="izgara iki">
+          <article class="kart" data-belir><div class="simge-kutu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l5 15 2.5-6.5L19 9z"/></svg></div><h3 data-i18n="s2PdH1B">Sayfa ya da bölüm</h3><p data-i18n="s2PdH1M">Tüm sayfayı izle ya da önemsediğin yeri sayfada tıkla: bir fiyat, bir stok satırı, bir duyuru.</p></article>
+          <article class="kart" data-belir><div class="simge-kutu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><h3 data-i18n="s2PdH2B">Fiyat kipi</h3><p data-i18n="s2PdH2M">Fiyat düşünce ya da belirlediğin değerin altına inince uyarır. 1,299.90 ve 1.299,90 gibi yazımları okur.</p></article>
+          <article class="kart" data-belir><div class="simge-kutu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3 data-i18n="s2PdH3B">Bildirim ve fark görünümü</h3><p data-i18n="s2PdH3M">Bildirim gelir, araç çubuğu simgesinde sayaç görünür; geçmiş sayfası eski ve yeni metni yan yana gösterir.</p></article>
+          <article class="kart" data-belir><div class="simge-kutu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 data-i18n="s2PdH4B">Sıklığı sen seç</h3><p data-i18n="s2PdH4M">Ücretsizde 30 dakikada bir ya da daha seyrek, Pro ile dakikada bir kontrol. Kontroller Chrome açıkken çalışır.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2PdGEtiket">Ekran görüntüleri</span>
+        </div>
+        <div class="galeri">
+          <figure class="genis" data-belir><img data-dil-src="/store/assets/peekdrop/{dil}-1-watch.png" src="/store/assets/peekdrop/tr-1-watch.png" alt="Sayfayı ekle, bölümü seç" data-i18n-alt="s2PdG1" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="s2PdG1">Sayfayı ekle, bölümü seç</figcaption></figure>
+          <figure data-belir><img data-dil-src="/store/assets/peekdrop/{dil}-2-price.png" src="/store/assets/peekdrop/tr-2-price.png" alt="Fiyat kipi" data-i18n-alt="s2PdG2" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="s2PdG2">Fiyat kipi</figcaption></figure>
+          <figure data-belir><img data-dil-src="/store/assets/peekdrop/{dil}-3-diff.png" src="/store/assets/peekdrop/tr-3-diff.png" alt="Eski ve yeni metin yan yana" data-i18n-alt="s2PdG3" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="s2PdG3">Eski ve yeni metin yan yana</figcaption></figure>
+          <figure class="genis" data-belir><img data-dil-src="/store/assets/peekdrop/{dil}-4-unread.png" src="/store/assets/peekdrop/tr-4-unread.png" alt="Okunmamış değişiklikler" data-i18n-alt="s2PdG4" width="1280" height="800" loading="lazy" decoding="async"><figcaption data-i18n="s2PdG4">Okunmamış değişiklikler</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket" data-i18n="s2zPlanEtiket">Sürümler</span>
+          <h2 data-i18n="s2zPlanBaslik">Ücretsiz başla, gerekince Pro</h2>
+        </div>
+        <div class="izgara iki" style="max-width: 900px; margin-inline: auto;">
+          <article class="kart" data-belir>
+            <h3 data-i18n="s2Ucretsiz">Ücretsiz</h3>
+            <div class="fiyat" style="margin: 6px 0 4px;">$0</div>
+            <ul class="tikli"><li data-i18n="s2PdU1">En çok 5 izlenen sayfa</li><li data-i18n="s2PdU2">30 dakikada bir ya da daha seyrek kontrol</li><li data-i18n="s2PdU3">Bildirim, rozet ve fark görünümü</li></ul>
+            <a href="#kurulum" class="dugme ikincil inceleme" style="width: 100%;"><span data-i18n="s2CwsInceleme">Chrome Web Store incelemesinde</span></a>
+          </article>
+          <article class="kart" data-belir style="border-color: rgba(217,168,100,.4);">
+            <h3 data-i18n="s2Pro">Pro</h3>
+            <div class="fiyat" style="margin: 6px 0 4px;" data-urun="peekdrop" data-urun-alan="fiyat">$9.99</div>
+            <ul class="tikli"><li data-i18n="s2PdP1">Sınırsız izlenen sayfa</li><li data-i18n="s2PdP2">Dakikada bir kontrol</li><li data-i18n="s2PdP3">Tek lisans anahtarı en çok 3 tarayıcıda</li></ul>
+            <div style="display: flex; gap: 8px;"><button onclick="openCheckoutModal('peekdrop')" class="dugme birincil" style="flex: 1;" data-i18n="s2SatinAl">Satın al</button><button onclick="addToCart('peekdrop')" class="btn-cart-action price-cart" aria-label="Sepete ekle" data-i18n-aria-label="s2SepeteEkle" title="Sepete ekle" data-i18n-title="s2SepeteEkle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket" data-i18n="s2zSpecEtiket">Gizlilik</span>
+          <h2 data-i18n="s2PdIzBaslik">İstediği izinler ve nedenleri</h2>
+          <p data-i18n="s2PdIzAlt">İzlenen adresler ve sayfa metni yalnız cihazında kalır; Pro anahtarı girersen lisans doğrulaması dışında hiçbir şey dışarı gitmez. Bir siteye erişim, o siteyi listene eklediğinde yalnız o site için sorulur.</p>
+        </div>
+        <dl class="ozellik-listesi" data-belir>
+          <div><dt><code>alarms</code></dt><dd data-i18n="s2PdIz1">Seçtiğin aralıkta (30 dk / 1 dk) izlenen sayfaların kontrolünü zamanlar.</dd></div>
+          <div><dt><code>notifications</code></dt><dd data-i18n="s2PdIz2">Sayfa değişince ya da fiyat düşünce bildirim gösterir.</dd></div>
+          <div><dt><code>offscreen</code></dt><dd data-i18n="s2PdIz3">Çekilen sayfa HTML'ini ayrıştırmak için gizli bir belge açar; sayfa gösterilmez, uzak kod çalışmaz.</dd></div>
+          <div><dt><code>storage</code></dt><dd data-i18n="s2PdIz4">İzleme listesini, ayarları, geçmişi ve lisans durumunu yalnız yerelde saklar.</dd></div>
+          <div><dt><code>scripting</code></dt><dd data-i18n="s2PdIz5">"Sayfada seç"e bastığında, açık sekmeye bölüm seçici betiğini (eklentinin kendi dosyası) ekler.</dd></div>
+          <div><dt><code>activeTab</code></dt><dd data-i18n="s2PdIz6">"Sayfada seç" için yalnız tıkladığın geçerli sekmeye geçici erişim.</dd></div>
+          <div><dt><code>optional_host_permissions</code></dt><dd data-i18n="s2PdIz7">İsteğe bağlı: bir siteyi listene eklediğinde Chrome o site için sorar; sayfayı arka planda çekmek için gerekir. Kurulumda hiçbir site erişimi verilmez.</dd></div>
+          <div><dt data-i18n="s2PdSinirB">Bilinen sınırlar</dt><dd data-i18n="s2PdSinirM">Yalnız sunucudan gelen sayfa metni okunur; sonradan JavaScript ile yüklenen fiyatlar görünmez. Giriş gerektiren sayfalar çerezsiz çekilir, izlenemez.</dd></div>
+          <div><dt data-i18n="s2zS7">Sürüm</dt><dd><span data-i18n="s2CwsInceleme">Chrome Web Store incelemesinde</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="bolum cizgili" id="kurulum">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket" data-i18n="s2zKurEtiket">Kurulum</span>
+          <h2 data-i18n="s2KurBaslik">Chrome'a ekle</h2>
+          <p data-i18n="s2zKurAlt">Eklenti yalnız Chrome Web Store'dan kurulur; güncellemeler oradan kendiliğinden gelir.</p>
+        </div>
+        <div class="kart" data-belir style="padding: clamp(24px, 4vw, 40px);">
+          <div style="text-align: center; margin-bottom: 22px;"><span class="dugme birincil inceleme" aria-disabled="true"><span data-i18n="s2CwsInceleme">Chrome Web Store incelemesinde</span></span><p data-i18n="s2PdKurBekle" class="inceleme-not">Peekdrop şu an Chrome Web Store incelemesinde. Onaylandığı gün bu düğme açılır. Pro'yu şimdi alırsan anahtarın Polar müşteri portalında seni bekler.</p></div>
+          <ol class="tikli" style="list-style: none;"><li data-i18n="s2KurA1">Chrome Web Store'da "Chrome'a ekle"ye bas.</li><li data-i18n="s2KurA2">Hoş geldin sayfası açılır; iki dakikalık turla başla.</li><li data-i18n="s2KurA3">Pro aldıysan anahtarı eklenti simgesindeki lisans alanına yapıştır.</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum">
+      <div class="kap">
+        <div class="son-cagri" data-belir>
+          <h2 data-i18n="s2PdSonBaslik">Değişiklikleri kaçırma</h2>
+          <p data-i18n="s2PdSonAlt">Ücretsiz başla: 5 sayfaya kadar izle. Sınırsız sayfa ve dakikada bir kontrol için Pro tek ödeme, ömür boyu.</p>
+          <div class="eylemler">
+            <button onclick="openCheckoutModal('peekdrop')" class="dugme birincil"><span data-i18n="s2SatinAl">Satın al</span><span class="ok" aria-hidden="true">→</span></button>
+            <a href="#kurulum" class="dugme ikincil inceleme"><span data-i18n="s2CwsInceleme">Chrome Web Store incelemesinde</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="kap">
+      <div class="footer-grid">
+        <div>
+          <a href="/store/index.html" class="marka"><svg class="marka-isaret" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352E26"/><stop offset="1" stop-color="#16130F"/></linearGradient><radialGradient id="mi" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C987" stop-opacity=".9"/><stop offset="1" stop-color="#D9A864" stop-opacity="0"/></radialGradient></defs><rect x=".5" y=".5" width="33" height="33" rx="10" fill="url(#mz)" stroke="rgba(255,240,220,.16)"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="7" fill="url(#mi)"/><circle cx="17" cy="22" r="3.2" fill="#D9A864"/></svg><span>Anıl Aksu <small>Studio</small></span></a>
+          <p data-i18n="s2FootDesc">Az şey yapan ama onu iyi yapan tarayıcı eklentileri. Verin cihazında kalır, lisansı bir kez alırsın.</p>
+        </div>
+        <div>
+          <h4 data-i18n="s2NavUrunler">Eklentiler</h4>
+          <a href="/store/zen-cinema-pro/">Zen Cinema</a>
+          <a href="/store/screen-pdf-capture/">Clean Capture</a>
+          <a href="/store/" data-i18n="s2NavMagaza">Mağaza</a>
+        </div>
+        <div>
+          <h4 data-i18n="s2FootYasal">Yasal</h4>
+          <a href="/store/privacy/" data-i18n="navPrivacy">Gizlilik Politikası</a>
+          <a href="/store/terms/" data-i18n="navTerms">Kullanım Şartları</a>
+          <a href="/store/#lisans" data-i18n="s2NavLisans">Lisansım</a>
+        </div>
+        <div>
+          <h4>Studio</h4>
+          <a href="https://forfor.site/yazilar" data-i18n="s2FootYazilar">Yazılar · Blog</a>
+          <a href="https://github.com/anillaksu" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div>
+          <h4 data-i18n="s2FootIletisim">İletişim</h4>
+          <a href="mailto:support@forfor.site" class="eposta">support@forfor.site</a>
+          <a href="https://forfor.site/iletisim">forfor.site/iletisim</a>
+        </div>
+      </div>
+      <div class="footer-alt"><span data-i18n="s2FootHaklar">© 2026 Anıl Aksu. Tüm hakları saklıdır.</span><span data-i18n="s2FootOdeme">Ödemeler Polar üzerinden alınır.</span></div>
+    </div>
+  </footer>
+
+  <div class="cart-drawer-overlay" id="cart-overlay" onclick="closeCart()"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Sepet" data-i18n-aria-label="s2Sepet">
+    <div class="cart-drawer-header">
+      <div class="cart-drawer-title"><span data-i18n="navCart">Sepetim</span></div>
+      <button class="cart-close-btn" onclick="closeCart()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
+    </div>
+    <div class="cart-drawer-body" id="cart-drawer-items"></div>
+    <div class="cart-drawer-footer">
+      <div class="cart-subtotal-row"><span class="cart-subtotal-label" data-i18n="s2Toplam">Toplam</span><span class="cart-subtotal-val" id="cart-drawer-subtotal">$0.00</span></div>
+      <button onclick="openCheckoutModal()" class="btn-primary"><span data-i18n="s2CheckoutBaslik">Siparişi tamamla</span><span class="ok" aria-hidden="true">→</span></button>
+    </div>
+  </aside>
+
+  <div class="modal-overlay" id="checkout-modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeCheckoutModal()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
+      <h3 data-i18n="s2CheckoutBaslik">Siparişi tamamla</h3>
+      <p data-i18n="s2CheckoutAlt">Üyelik gerekmez. Ödemeden sonra anahtarın Polar müşteri portalında hazır olur; eklentinin lisans alanına yapıştırırsın.</p>
+      <div class="modal-ozet" id="checkout-order-summary"></div>
+      <div class="modal-toplam"><span data-i18n="s2Toplam">Toplam</span><strong id="checkout-total-amount">$0.00</strong></div>
+      <p data-i18n="s2UsdNot" class="fiyat-not">Ödeme ABD doları ile alınır; kartının bankası kendi kuruyla çevirir.</p>
+      <form onsubmit="submitCheckout(event)">
+        <div class="form-group">
+          <label class="form-label" for="checkout-email" data-i18n="s2EpostaEtiket">E-posta adresin</label>
+          <input type="email" id="checkout-email" required placeholder="adiniz@example.com" data-i18n-placeholder="modalCheckoutEmailPlaceholder" class="form-input" autocomplete="email">
+          <p class="fiyat-not" data-i18n="s2EpostaIpucu">Polar müşteri portalına bu adresle girip anahtarını görürsün.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="checkout-name" data-i18n="s2AdEtiket">Ad soyad (isteğe bağlı)</label>
+          <input type="text" id="checkout-name" class="form-input" autocomplete="name">
+        </div>
+        <div class="guven"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b data-i18n="s2GuvenB">Ödeme Polar üzerinden</b><span data-i18n="s2GuvenM">Kart bilgin bu siteye gelmez; ödeme Polar'ın güvenli sayfasında alınır.</span></div></div>
+        <label class="checkbox-label"><input type="checkbox" id="checkout-terms" required><span><a href="/store/terms/" target="_blank" data-i18n="modalCheckoutTermsPart1">Kullanım Koşulları</a> · <a href="/store/privacy/" target="_blank" data-i18n="modalCheckoutTermsPart2">Gizlilik Politikasını</a> <span data-i18n="modalCheckoutTermsPart3">okudum, kabul ediyorum. Lisansın ödemeden hemen sonra teslim edildiğini ve bu nedenle cayma hakkımın bulunmadığını biliyorum.</span></span></label>
+        <button type="submit" id="btn-submit-order" class="btn-primary"><span data-i18n="s2OdemeyeGec">Ödemeye geç</span><span class="ok" aria-hidden="true">→</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="order-success-modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeSuccessModal()" aria-label="Kapat" data-i18n-aria-label="s2Kapat">✕</button>
+      <div id="order-success-details"></div>
+      <button onclick="closeSuccessModal()" class="btn-secondary" style="margin-top: 20px;" data-i18n="successCloseBtn">Tamamla ve Kapat</button>
+    </div>
+  </div>
+</body>
+</html>

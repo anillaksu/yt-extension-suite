@@ -72,6 +72,23 @@
         "usd": 24.99
       },
       "odeme": "https://buy.polar.sh/polar_cl_wTAMpilwQZu65m8fhARB6uWAr6d0MUmNOm3Es0eFlWc"
+    },
+    "peekdrop": {
+      "ad": "Peekdrop Pro",
+      "fiyat": {
+        "try": null,
+        "usd": 9.99
+      },
+      "odeme": "https://buy.polar.sh/polar_cl_YSJUCBnxrKuhfhbpV9riQghdhqOLhnPlzv5Lh40X5lX",
+      "cws": {
+        "url": "https://chromewebstore.google.com/detail/dcofkachfofmhnnfpbdhalgjkhanmkji",
+        "yayinda": false
+      },
+      "surum": null,
+      "son_guncelleme": null,
+      "manifest_surum": "0.1.0",
+      "son_notlar": null,
+      "logo": "assets/logos/peekdrop.png"
     }
   }
 }
