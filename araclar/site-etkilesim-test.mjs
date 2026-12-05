@@ -330,8 +330,10 @@ try {
   await t.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
   const sss = await t.evaluate(() => { const d = document.querySelectorAll('.sss details')[1]; d.querySelector('summary').click(); return d.open; });
   ok('SSS: soruya dokununca açılıyor', sss);
-  // Peekdrop: ödeme yalnız sitedeki pencereden (doğrudan buy.polar.sh bağlantısı yok), kurulum CWS yayınına kadar "incelemede".
+  // Peekdrop: ödeme yalnız sitedeki pencereden (doğrudan buy.polar.sh bağlantısı yok). Kurulum yolu urunler.json cws.yayinda'ya
+  // göre: yayından önce "incelemede" (CWS bağlantısı yok), yayında yalnız ürünün kendi CWS bağlantısı.
   {
+    const cwsKaydi = JSON.parse(fs.readFileSync(path.join(KOK, 'urunler.json'), 'utf8')).urunler.peekdrop.cws;
     const baglam = await b.createBrowserContext();
     try {
       const n = await baglam.newPage();
@@ -343,8 +345,8 @@ try {
       await n.goto(URL0 + '/store/peekdrop/', { waitUntil: 'networkidle2' });
       const dogrudan = await n.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => /buy\.polar\.sh/.test(a.href)).length);
       ok('Peekdrop sayfası: doğrudan buy.polar.sh bağlantısı yok', dogrudan === 0, String(dogrudan));
-      const kur = await n.evaluate(() => ({ cws: [...document.querySelectorAll('a[href*="chromewebstore.google.com"]')].length, inceleme: document.querySelectorAll('.inceleme').length }));
-      ok('Peekdrop sayfası: CWS yayınlanana kadar kurulum "incelemede" (CWS bağlantısı yok)', kur.cws === 0 && kur.inceleme >= 1, JSON.stringify(kur));
+      const kur = await n.evaluate((adres) => { const a = [...document.querySelectorAll('a[href*="chromewebstore.google.com"]')]; return { cws: a.length, baska: a.filter((x) => x.href !== adres).length, inceleme: document.querySelectorAll('.inceleme').length }; }, cwsKaydi.url);
+      ok('Peekdrop sayfası: kurulum yolu CWS yayın durumuyla uyumlu', cwsKaydi.yayinda ? kur.cws >= 1 && kur.baska === 0 && kur.inceleme === 0 : kur.cws === 0 && kur.inceleme >= 1, JSON.stringify({ yayinda: cwsKaydi.yayinda, ...kur }));
       await n.click('.eylemler button.birincil');
       await bekle(500);
       const pencere = await n.$eval('#checkout-modal', (e) => ({ acik: e.classList.contains('active'), ozet: e.querySelector('#checkout-order-summary').textContent, toplam: e.querySelector('#checkout-total-amount').textContent }));

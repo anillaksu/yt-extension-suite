@@ -14,7 +14,7 @@
       },
       "surum": "1.3.0",
       "son_guncelleme": "2026-12-01",
-      "manifest_surum": "1.3.0",
+      "manifest_surum": "1.3.1",
       "son_notlar": {
         "surum": "1.3.0",
         "yayin_tarihi": "2026-12-01",
@@ -44,23 +44,22 @@
         "url": "https://chromewebstore.google.com/detail/flmplfhmicdkkanjojbmgjjmmcmfaalh",
         "yayinda": true
       },
-      "surum": "1.2.2",
-      "son_guncelleme": "2026-11-29",
+      "surum": "1.2.3",
+      "son_guncelleme": "2026-12-01",
       "manifest_surum": "1.2.3",
       "son_notlar": {
-        "surum": "1.2.2",
-        "yayin_tarihi": "2026-11-29",
+        "surum": "1.2.3",
+        "yayin_tarihi": "2026-12-01",
         "ozet": {
-          "tr": "JPEG indirmesi gerçekten JPEG; PDF üst ve alt satırında Türkçe harfler doğru basılır; güncellemede ayarlar korunur, klavye kısayolu seçili biçimi kullanır.",
-          "en": "JPEG downloads are real JPEG files; PDF header and footer print Turkish letters correctly; updates keep your settings and keyboard shortcuts use the selected format."
+          "tr": "Klavye kısayolu 'editörde aç' seçimini kullanır; öğe seçici ve alan seçimi tekrar kullanılınca tek yakalama üretir.",
+          "en": "Keyboard shortcuts respect the 'open in editor' option; reusing the element picker or area selection produces a single capture."
         },
         "degisiklikler": [
-          "Açılır pencerede JPEG seçip doğrudan indirince dosya gerçekten JPEG olur (önceden .jpg adlı PNG iniyordu); saydam alanlar beyaz basılır, çevrilemezse indirme yapılmaz",
-          "Pro PDF üst ve alt satırında ş, ğ, ı, İ gibi harfler doğru basılır; bu harfleri içeren satır görüntü olarak eklenir (o satır seçilebilir metin değildir)",
-          "Eklenti ya da tarayıcı güncellemesi ayarlarını artık varsayılana döndürmez; yalnız eksik ayar yazılır",
-          "Klavye kısayoluyla yakalama, açılır pencerede seçili biçimi kullanır (önceden hep PNG iniyordu); PDF seçiliyken Pro yoksa yakalama yapılmaz, Pro sayfası açılır"
+          "Klavye kısayoluyla yakalama, açılır pencerede kayıtlı 'editörde aç' seçimini kullanır: seçim işaretliyse yakalama doğrudan inmez, editörde açılır; PDF biçimi seçiliyken editöre gidiş ücretsiz sürümde Pro sayfasına takılmaz (öğe seçici kısayolu Pro olarak kalır)",
+          "Öğe seçici ve alan seçimi aynı sayfada tekrar kullanılınca tek yakalama üretir (önceden ikinci kullanımda çift indirme olabiliyordu)",
+          "Alan seçerken sürükleme sayfa metnini seçmez; bağlantı üstünde biten sürükleme bağlantıyı tıklamaz ve yakalama kaybolmaz"
         ],
-        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-2/",
+        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-3/",
         "tum_notlar": "https://forfor.site/surumler/#clean-capture"
       },
       "logo": "assets/logos/clean_capture.png"
@@ -82,12 +81,28 @@
       "odeme": "https://buy.polar.sh/polar_cl_YSJUCBnxrKuhfhbpV9riQghdhqOLhnPlzv5Lh40X5lX",
       "cws": {
         "url": "https://chromewebstore.google.com/detail/dcofkachfofmhnnfpbdhalgjkhanmkji",
-        "yayinda": false
+        "yayinda": true
       },
-      "surum": null,
-      "son_guncelleme": null,
+      "surum": "0.1.0",
+      "son_guncelleme": "2026-12-05",
       "manifest_surum": "0.1.0",
-      "son_notlar": null,
+      "son_notlar": {
+        "surum": "0.1.0",
+        "yayin_tarihi": "2026-12-05",
+        "ozet": {
+          "tr": "İlk sürüm: sayfa ya da bölüm izleme, fiyat düşüşü uyarısı, bildirim ve geçmiş farkı.",
+          "en": "First release: watch a page or one section, price drop alerts, notifications and a change history view."
+        },
+        "degisiklikler": [
+          "Sayfayı ya da tıklayarak seçtiğin bölümü izler; metin değişince bildirim verir",
+          "Fiyat kipi: fiyat düşünce ya da belirlediğin değerin altına inince uyarır",
+          "Bildirim, simge rozeti ve eski/yeni fark görünümü",
+          "Ücretsiz: en çok 5 sayfa, en sık 30 dakikada bir; Pro: sınırsız sayfa, dakikada bir",
+          "Site erişimi site başına sorulur; hesap ve sunucu yok"
+        ],
+        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-0/",
+        "tum_notlar": "https://forfor.site/surumler/#peekdrop"
+      },
       "logo": "assets/logos/peekdrop.png"
     }
   }
