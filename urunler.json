@@ -12,23 +12,21 @@
         "url": "https://chromewebstore.google.com/detail/jipjbbmkfedkaaecnfmnfigdjildnmek",
         "yayinda": true
       },
-      "surum": "1.3.0",
-      "son_guncelleme": "2026-12-01",
+      "surum": "1.3.1",
+      "son_guncelleme": "2026-12-02",
       "manifest_surum": "1.3.1",
       "son_notlar": {
-        "surum": "1.3.0",
-        "yayin_tarihi": "2026-12-01",
+        "surum": "1.3.1",
+        "yayin_tarihi": "2026-12-02",
         "ozet": {
-          "tr": "Notu paylaş: defterdeki bir notu video bağlantısı ve zaman damgasıyla tek tıkla kopyala.",
-          "en": "Share note: copy any notebook entry with its video link and timestamp in one click."
+          "tr": "Defterdeki eski videolarda bayat kalan başlıklar, video açılıp sayfa başlığı doğrulanınca düzelir.",
+          "en": "Stale titles on older notebook entries are fixed once the video opens and its page title is verified."
         },
         "degisiklikler": [
-          "Defterdeki her not ve altyazı satırında \"Notu paylaş\" düğmesi (kare girdilerinde yalnız metin kısmı): panoya alıntı, video başlığı · zaman ve youtu.be?t= bağlantısı kopyalanır",
-          "Ücretsiz sürümde metnin sonuna tek satır imza eklenir; Pro'da imza yoktur",
-          "Kopyalama kullanıcı tıklamasıyla çalışır; yeni izin ve ağ isteği yok, hiçbir şey tarayıcıdan çıkmaz",
-          "Düğme klavyeyle çalışır, odak halkası görünür; arayüz metinleri en/tr/es/de"
+          "Eski sürümlerin bayat başlıkla yazdığı defter, video açılıp sayfa başlığı doğrulanınca düzelir; kayıt sayısı ve ücretsiz video hakkı değişmez",
+          "Yeni izin ve ağ isteği yok; düzeltme yalnız tarayıcıdaki yerel defterde yapılır"
         ],
-        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-0/",
+        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-1/",
         "tum_notlar": "https://forfor.site/surumler/#zen-cinema"
       },
       "logo": "assets/logos/yt_accelerator.png"
@@ -44,22 +42,20 @@
         "url": "https://chromewebstore.google.com/detail/flmplfhmicdkkanjojbmgjjmmcmfaalh",
         "yayinda": true
       },
-      "surum": "1.2.3",
-      "son_guncelleme": "2026-12-01",
-      "manifest_surum": "1.2.3",
+      "surum": "1.2.4",
+      "son_guncelleme": "2026-12-05",
+      "manifest_surum": "1.2.4",
       "son_notlar": {
-        "surum": "1.2.3",
-        "yayin_tarihi": "2026-12-01",
+        "surum": "1.2.4",
+        "yayin_tarihi": "2026-12-05",
         "ozet": {
-          "tr": "Klavye kısayolu 'editörde aç' seçimini kullanır; öğe seçici ve alan seçimi tekrar kullanılınca tek yakalama üretir.",
-          "en": "Keyboard shortcuts respect the 'open in editor' option; reusing the element picker or area selection produces a single capture."
+          "tr": "Öğe seçicideki rozet ipucu artık tarayıcı diline göre Türkçe, İngilizce, İspanyolca ya da Almanca görünür.",
+          "en": "The element picker hint now follows the browser language: Turkish, English, Spanish or German."
         },
         "degisiklikler": [
-          "Klavye kısayoluyla yakalama, açılır pencerede kayıtlı 'editörde aç' seçimini kullanır: seçim işaretliyse yakalama doğrudan inmez, editörde açılır; PDF biçimi seçiliyken editöre gidiş ücretsiz sürümde Pro sayfasına takılmaz (öğe seçici kısayolu Pro olarak kalır)",
-          "Öğe seçici ve alan seçimi aynı sayfada tekrar kullanılınca tek yakalama üretir (önceden ikinci kullanımda çift indirme olabiliyordu)",
-          "Alan seçerken sürükleme sayfa metnini seçmez; bağlantı üstünde biten sürükleme bağlantıyı tıklamaz ve yakalama kaybolmaz"
+          "Öğe seçicide öğenin üstünde çıkan 'tıkla yakala, Esc ile vazgeç' ipucu artık tarayıcı diline uyar (Türkçe, İngilizce, İspanyolca, Almanca); önceden her dilde İngilizceydi"
         ],
-        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-3/",
+        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-4/",
         "tum_notlar": "https://forfor.site/surumler/#clean-capture"
       },
       "logo": "assets/logos/clean_capture.png"
@@ -85,7 +81,7 @@
       },
       "surum": "0.1.0",
       "son_guncelleme": "2026-12-05",
-      "manifest_surum": "0.1.0",
+      "manifest_surum": "0.1.1",
       "son_notlar": {
         "surum": "0.1.0",
         "yayin_tarihi": "2026-12-05",
