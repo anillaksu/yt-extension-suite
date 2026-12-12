@@ -79,24 +79,22 @@
         "url": "https://chromewebstore.google.com/detail/dcofkachfofmhnnfpbdhalgjkhanmkji",
         "yayinda": true
       },
-      "surum": "0.1.0",
-      "son_guncelleme": "2026-12-05",
+      "surum": "0.1.1",
+      "son_guncelleme": "2026-12-11",
       "manifest_surum": "0.1.1",
       "son_notlar": {
-        "surum": "0.1.0",
-        "yayin_tarihi": "2026-12-05",
+        "surum": "0.1.1",
+        "yayin_tarihi": "2026-12-11",
         "ozet": {
-          "tr": "İlk sürüm: sayfa ya da bölüm izleme, fiyat düşüşü uyarısı, bildirim ve geçmiş farkı.",
-          "en": "First release: watch a page or one section, price drop alerts, notifications and a change history view."
+          "tr": "Peekdrop 0.1.1: yenilenen mağaza metinleri, ilk uyarıdan sonra tek seferlik puan satırı ve okunur açılır pencere.",
+          "en": "Peekdrop 0.1.1: refreshed store listing, a one-time rating prompt after the first alert, and a more readable popup."
         },
         "degisiklikler": [
-          "Sayfayı ya da tıklayarak seçtiğin bölümü izler; metin değişince bildirim verir",
-          "Fiyat kipi: fiyat düşünce ya da belirlediğin değerin altına inince uyarır",
-          "Bildirim, simge rozeti ve eski/yeni fark görünümü",
-          "Ücretsiz: en çok 5 sayfa, en sık 30 dakikada bir; Pro: sınırsız sayfa, dakikada bir",
-          "Site erişimi site başına sorulur; hesap ve sunucu yok"
+          "Mağaza başlığı ve açıklaması yenilendi (en, tr, de, es)",
+          "İlk gerçek uyarıdan sonra tek seferlik, sade puan satırı (ödül ve indirim yok)",
+          "Açılır pencerede küçük yazılar okunur boyuta çıkarıldı, klavye odak halkası eklendi"
         ],
-        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-0/",
+        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-1/",
         "tum_notlar": "https://forfor.site/surumler/#peekdrop"
       },
       "logo": "assets/logos/peekdrop.png"
