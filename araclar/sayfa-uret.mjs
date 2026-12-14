@@ -91,6 +91,7 @@ function bas({ baslik, aciklama, k, aktif, ek = '', dil = 'tr', sabit = null }) 
   <script src="${v('catalog.js')}" defer></script>
   <script src="${v('cart.js')}" defer></script>
   <script src="${v('site.js')}" defer></script>
+  <script src="${v('huni.js')}" defer></script>
 </head>
 <body>
   <div class="alan-serit">
