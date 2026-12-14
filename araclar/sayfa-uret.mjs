@@ -66,6 +66,10 @@ const kurVarsa = (slug, sinif, simge = true) => (urun[slug].cws && urun[slug].cw
 // Peekdrop'un "Page Monitor yerine" tanıtım sayfası (yalnız İngilizce, sabit dilli).
 const PMA_YOL = '/store/peekdrop/page-monitor-alternative/';
 
+// Cloudflare Web Analytics beacon (görünmez). Jeton onay adımında Cloudflare'da site oluşturulunca yer tutucunun yerine girilir; yer tutucuyla beacon veri toplamaz.
+const CF_WA_TOKEN = '__CF_WA_TOKEN__';
+const CF_WA = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${CF_WA_TOKEN}"}'></script>`;
+
 const MARKA_SVG = `<svg class="marka-isaret" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352E26"/><stop offset="1" stop-color="#16130F"/></linearGradient><radialGradient id="mi" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C987" stop-opacity=".9"/><stop offset="1" stop-color="#D9A864" stop-opacity="0"/></radialGradient></defs><rect x=".5" y=".5" width="33" height="33" rx="10" fill="url(#mz)" stroke="rgba(255,240,220,.16)"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="7" fill="url(#mi)"/><circle cx="17" cy="22" r="3.2" fill="#D9A864"/></svg>`;
 const FAVICON = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#1F1B16"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="22" r="3.6" fill="#D9A864"/></svg>`);
 
@@ -92,6 +96,7 @@ function bas({ baslik, aciklama, k, aktif, ek = '', dil = 'tr', sabit = null }) 
   <script src="${v('cart.js')}" defer></script>
   <script src="${v('site.js')}" defer></script>
   <script src="${v('huni.js')}" defer></script>
+  ${CF_WA}
 </head>
 <body>
   <div class="alan-serit">

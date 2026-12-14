@@ -73,7 +73,9 @@ const SKIP = ['analytics.js', 'premium.js'];
 
 function runPage(pageRel, { withCatalog, cartOverride }) {
   const html = readFileSync(join(ROOT, pageRel), 'utf8');
-  const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1])
+    // Dış betikler (Cloudflare Web Analytics beacon) yerel dosya değildir; sepet DOM taklidi yalnız site betiklerini çalıştırır.
+    .filter((y) => !/^(https?:)?\/\//.test(y));
   const base = pageRel.includes('/') ? pageRel.slice(0, pageRel.lastIndexOf('/') + 1) : '';
 
   const { doc, ls, isActive } = makeDom();
