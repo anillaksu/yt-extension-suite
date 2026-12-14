@@ -288,6 +288,8 @@ span.dugme.inceleme:hover { transform: none; }
 /* --- Ürün sayfası --- */
 /* Simge PNG'leri Chrome kılavuzu gereği %12,5 saydam kenar taşır: halka yerine görünen karoya gölge, kenar boşluğu kadar sola kaydır. */
 .urun-kahraman-simge { width: 96px; height: 96px; margin: 0 0 14px -12px; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)) drop-shadow(0 0 18px rgba(217, 168, 100, .12)); }
+/* Peekdrop simgesi tuvali dolduruyor (saydam kenar boşluğu yok); -12px ofset yalnız 16/128 boşluklu Zen ve Clean Capture simgeleri için. */
+.urun-kahraman-simge.tam { margin-left: 0; }
 .urun-kimlik img, .card-logo img, .paket .ikili img { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
 .card-logo { margin-left: -7px; }
 .galeri { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }

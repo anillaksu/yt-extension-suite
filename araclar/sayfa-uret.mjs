@@ -662,7 +662,7 @@ function peekdrop() {
     <section class="kahraman">
       <div class="kap">
         <div>
-          <img class="urun-kahraman-simge" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
+          <img class="urun-kahraman-simge tam" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
           <span class="etiket" data-i18n="s2PdEtiket">${t('s2PdEtiket')}</span>
           ${i('s2PdBaslik', 'h1')}
           ${i('s2PdGiris', 'p', 'class="giris"')}
@@ -848,7 +848,7 @@ function pdAlternatif() {
     <section class="kahraman">
       <div class="kap">
         <div>
-          <img class="urun-kahraman-simge" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
+          <img class="urun-kahraman-simge tam" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
           <span class="etiket">Page Monitor alternative</span>
           <h1>Page Monitor was removed. Keep watching your pages with <em class="vurgu">Peekdrop</em>.</h1>
           <p class="giris">Page Monitor was removed from the Chrome Web Store on 31 August 2026. Peekdrop is a Chrome extension that watches a web page, or just one part of it, and notifies you when the text really changes or a price drops. Free for up to 5 pages; Pro is one payment of ${pro}, for life.</p>
