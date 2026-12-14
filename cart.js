@@ -353,6 +353,22 @@ function closeCheckoutModal() {
   if (modal) modal.classList.remove('active');
 }
 
+// Klavye: Esc açık ödeme penceresini, değilse sepet çekmecesini kapatır; çekmece kapanınca odak sepet düğmesine döner (ARY-06).
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  const modal = document.getElementById('checkout-modal');
+  if (modal && modal.classList.contains('active')) {
+    closeCheckoutModal();
+    return;
+  }
+  const drawer = document.getElementById('cart-drawer');
+  if (drawer && drawer.classList.contains('active')) {
+    closeCart();
+    const dugme = document.querySelector('.cart-nav-btn');
+    if (dugme) dugme.focus();
+  }
+});
+
 // Sepetten başlatılan ödemenin ürün kimlikleri (localStorage).
 const BEKLEYEN_ODEME = 'suite_checkout_pending';
 
