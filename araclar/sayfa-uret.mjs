@@ -371,7 +371,7 @@ function magaza() {
           <span class="etiket" data-i18n="s2KarsEtiket">${t('s2KarsEtiket')}</span>
           ${i('s2KarsBaslik', 'h2')}
         </div>
-        <div class="tablo-kap" data-belir>
+        <div class="tablo-kap" role="region" tabindex="0" aria-label="${t('s2KarsBaslik')}" data-i18n-aria-label="s2KarsBaslik" data-belir>
           <table class="tablo">
             <thead><tr><th data-i18n="s2KarsOzellik">${t('s2KarsOzellik')}</th><th data-i18n="s2Ucretsiz">${t('s2Ucretsiz')}</th><th data-i18n="s2Pro">${t('s2Pro')}</th></tr></thead>
             <tbody>
@@ -900,7 +900,7 @@ function pdAlternatif() {
           <span class="etiket">Free vs Pro</span>
           <h2>Start free. Pay once if you need more.</h2>
         </div>
-        <div class="tablo-kap" data-belir>
+        <div class="tablo-kap" role="region" tabindex="0" aria-label="Free vs Pro comparison" data-belir>
           <table class="tablo">
             <thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead>
             <tbody>
@@ -927,7 +927,7 @@ function pdAlternatif() {
           <span class="etiket">Price comparison</span>
           <h2>What it costs, side by side.</h2>
         </div>
-        <div class="tablo-kap" data-belir>
+        <div class="tablo-kap" role="region" tabindex="0" aria-label="Cost comparison" data-belir>
           <table class="tablo">
             <thead><tr><th></th><th>Peekdrop</th><th>Page Monitor <small>(removed from Chrome Web Store on 31 Aug 2026)</small></th><th>Distill</th><th>Visualping</th></tr></thead>
             <tbody>
