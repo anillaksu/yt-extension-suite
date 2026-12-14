@@ -84,7 +84,7 @@ kbd { font: 600 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color
 .alan-serit .kap { display: flex; align-items: center; justify-content: space-between; height: 34px; font: 500 12.5px/1 var(--ui); letter-spacing: .02em; }
 .ana-don { color: rgba(238, 232, 220, .78); display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px 6px 0; transition: color .2s, transform .25s var(--yumusak); }
 .ana-don:hover { color: var(--yazi); transform: translateX(-2px); }
-.alan-ad { display: inline-flex; align-items: center; gap: 8px; color: var(--vurgu-acik); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 600; }
+.alan-ad { display: inline-flex; align-items: center; gap: 8px; color: var(--vurgu-acik); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 600; }
 .alan-ad i { width: 6px; height: 6px; border-radius: 50%; background: var(--vurgu); box-shadow: 0 0 10px var(--vurgu); }
 /* Mağazaya girişte şerit tek sefer "açılır": ana siteden gelen ziyaretçi farklı bir alana geçtiğini hisseder. */
 @media (prefers-reduced-motion: no-preference) { .alan-serit { animation: serit-gir .7s var(--yumusak) both; } }
@@ -96,7 +96,7 @@ span.dugme.inceleme:hover { transform: none; }
 .inceleme-not { margin: 14px auto 0; max-width: 520px; font-size: 14.5px; color: var(--sonuk); }
 
 .ust { position: sticky; top: 0; z-index: 900; transition: background .3s, border-color .3s, backdrop-filter .3s; border-bottom: 1px solid transparent; }
-.ust.dolu { background: rgba(18, 16, 13, .78); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-bottom-color: var(--cizgi); }
+.ust.dolu { background: rgba(18, 16, 13, .94); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-bottom-color: var(--cizgi); }
 .ust .kap { display: flex; align-items: center; gap: 18px; height: 72px; }
 .marka { display: flex; align-items: center; gap: 11px; font: 500 19px/1 var(--serif); letter-spacing: .005em; white-space: nowrap; }
 .marka-isaret { width: 34px; height: 34px; flex: none; }
@@ -111,7 +111,7 @@ span.dugme.inceleme:hover { transform: none; }
 }
 .cart-nav-btn:hover { border-color: rgba(217, 168, 100, .5); background: rgba(217, 168, 100, .08); }
 .cart-nav-btn svg { width: 17px; height: 17px; }
-.cart-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--vurgu); color: var(--vurgu-yazi); font: 700 11.5px/20px var(--ui); text-align: center; }
+.cart-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--vurgu); color: var(--vurgu-yazi); font: 700 12px/20px var(--ui); text-align: center; }
 .lang-select-dropdown {
   height: 40px; padding: 0 30px 0 12px; border-radius: 12px; border: 1px solid var(--cizgi2); cursor: pointer; appearance: none; -webkit-appearance: none;
   background: rgba(255, 240, 220, .04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A9A092' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
@@ -234,7 +234,7 @@ span.dugme.inceleme:hover { transform: none; }
 }
 .product-card:hover { transform: translateY(-4px); border-color: var(--cizgi2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
 .product-card.featured { border-color: rgba(217, 168, 100, .45); background: linear-gradient(180deg, rgba(217, 168, 100, .12), rgba(30, 26, 21, .85) 40%); box-shadow: 0 0 0 1px rgba(217, 168, 100, .12), 0 30px 70px -30px rgba(217, 168, 100, .35); }
-.badge-featured { position: absolute; top: -12px; left: 26px; padding: 7px 12px; border-radius: 999px; background: linear-gradient(180deg, var(--vurgu-acik), var(--vurgu)); color: var(--vurgu-yazi); font: 700 11px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; }
+.badge-featured { position: absolute; top: -12px; left: 26px; padding: 7px 12px; border-radius: 999px; background: linear-gradient(180deg, var(--vurgu-acik), var(--vurgu)); color: var(--vurgu-yazi); font: 700 12px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; }
 .card-logo { display: flex; margin-bottom: 18px; }
 .card-logo img { width: 58px; height: 58px; border-radius: 15px; }
 .card-logo-paket img + img { margin-left: -12px; }
@@ -407,7 +407,7 @@ code { font: 500 .9em ui-monospace, "Cascadia Mono", Consolas, monospace; color:
   .ust.acik { background: rgba(18, 16, 13, .96); }
 }
 @media (max-width: 640px) {
-  body { font-size: 15.5px; }
+  body { font-size: 16px; }
   .grid-3, .izgara.uc, .izgara.iki, .adimlar, .galeri { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .marka small, .cart-nav-btn .yazi { display: none; }
@@ -425,3 +425,58 @@ code { font: 500 .9em ui-monospace, "Cascadia Mono", Consolas, monospace; color:
 .dugme-fiyat { font-weight: inherit; }
 .dugme-fiyat .price-usd { color: inherit; opacity: .7; font-size: .9em; }
 
+.lisans-portal { margin-top: 14px; font-size: 14px; }
+
+/* Telefon: yazi en az 16 px (ARY-04/ARY-09). Ayni seciciler, ayni ozgulluk; yalniz 16 px altindaki boyutlar. */
+@media (max-width: 640px) {
+  .dugme, .btn-primary, .btn-secondary, .btn-cart-action { font-size: 16px; }
+  .dugme.kucuk { font-size: 16px; }
+  .etiket { font-size: 16px; }
+  .hap { font-size: 16px; }
+  kbd { font-size: 16px; }
+  .alan-serit .kap { font-size: 16px; }
+  .alan-ad { font-size: 16px; }
+  .inceleme-not { font-size: 16px; }
+  .marka small { font-size: 16px; }
+  .menu a { font-size: 16px; }
+  .cart-nav-btn { font-size: 16px; }
+  .cart-badge { font-size: 16px; }
+  .lang-select-dropdown { font-size: 16px; }
+  .kahraman .not { font-size: 16px; }
+  .kart p { font-size: 16px; }
+  .urun-kimlik .alt { font-size: 16px; }
+  .tikli li { font-size: 16px; }
+  .fiyat .price-usd, .fiyat small { font-size: 16px; }
+  .fiyat-not { font-size: 16px; }
+  .badge-featured { font-size: 16px; }
+  .card-tagline { font-size: 16px; }
+  .meta-pill { font-size: 16px; }
+  .card-desc { font-size: 16px; }
+  .feature-list li { font-size: 16px; }
+  .price-usd { font-size: 16px; }
+  .price-period { font-size: 16px; }
+  .card-ek-bag { font-size: 16px; }
+  .kahraman .ek-bag { font-size: 16px; }
+  .tablo { font-size: 16px; }
+  .tablo thead th { font-size: 16px; }
+  .tablo .grup td { font-size: 16px; }
+  .sss details p { font-size: 16px; }
+  .galeri figcaption { font-size: 16px; }
+  .adimlar .kart::after { font-size: 16px; }
+  .ozellik-listesi div { font-size: 16px; }
+  .yasal-govde p, .yasal-govde li { font-size: 16px; }
+  .cart-close-btn, .modal-close { font-size: 16px; }
+  .cart-item-title { font-size: 16px; }
+  .cart-item-price { font-size: 16px; }
+  .modal-ozet { font-size: 16px; }
+  .guven { font-size: 16px; }
+  .guven b { font-size: 16px; }
+  .form-label { font-size: 16px; }
+  .form-input { font-size: 16px; }
+  .checkbox-label { font-size: 16px; }
+  .footer h4 { font-size: 16px; }
+  .footer p { font-size: 16px; }
+  .footer-grid a { font-size: 16px; }
+  .footer-alt { font-size: 16px; }
+  .lisans-portal, code { font-size: 16px; }
+}

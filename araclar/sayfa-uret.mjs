@@ -230,7 +230,7 @@ const LISANS = `
           <button type="submit" id="recovery-submit-btn" class="dugme birincil" data-i18n="recoveryBtn">${t('recoveryBtn')}</button>
         </form>
         <div id="recovery-results" style="margin-top: 18px;"></div>
-        <p style="margin-top: 14px; font-size: 14px;"><a href="https://polar.sh/anil-aksu/portal" target="_blank" rel="noopener" style="color: var(--vurgu-acik);"><span data-i18n="s2LisansPortal">${t('s2LisansPortal')}</span> ↗</a></p>
+        <p class="lisans-portal"><a href="https://polar.sh/anil-aksu/portal" target="_blank" rel="noopener" style="color: var(--vurgu-acik);"><span data-i18n="s2LisansPortal">${t('s2LisansPortal')}</span> ↗</a></p>
       </div>
     </div>
   </section>`;
