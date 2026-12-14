@@ -290,6 +290,7 @@ const TRANSLATIONS = {
     s2PdKurBekle: "Peekdrop şu an Chrome Web Store incelemesinde. Onaylandığı gün bu düğme açılır. Pro'yu şimdi alırsan anahtarın Polar müşteri portalında seni bekler.",
     s2PdSonBaslik: "Değişiklikleri kaçırma",
     s2PdSonAlt: "Ücretsiz başla: 5 sayfaya kadar izle. Sınırsız sayfa ve dakikada bir kontrol için Pro tek ödeme, ömür boyu.",
+    s2PdPmaBag: "Page Monitor eklentisinin yerine mi arıyorsun? →",
     s2tPdBaslik: "Peekdrop — sayfa değişikliği ve fiyat düşüşü uyarıları",
     s2tPdAciklama: "Bir sayfayı ya da bölümünü izler; metin değişince ya da fiyat düşünce bildirim verir. Kontroller tarayıcıda çalışır, hesap ve sunucu yok.",
     s2GeriMagaza: "← Mağazaya dön",
@@ -861,6 +862,7 @@ const TRANSLATIONS = {
     s2PdKurBekle: "Peekdrop is in Chrome Web Store review right now. This button opens the day it's approved. If you get Pro now, your key waits for you in the Polar customer portal.",
     s2PdSonBaslik: "Don't miss a change",
     s2PdSonAlt: "Start free: watch up to 5 pages. For unlimited pages and checks every minute, Pro is one payment, for life.",
+    s2PdPmaBag: "Looking for a Page Monitor replacement? →",
     s2tPdBaslik: "Peekdrop — page change and price drop alerts",
     s2tPdAciklama: "Watches a page or one section and notifies you when the text changes or a price drops. Checks run in your browser; no account, no server.",
     s2GeriMagaza: "← Back to the store",
@@ -1414,6 +1416,7 @@ const TRANSLATIONS = {
     s2PdKurBekle: "Peekdrop está ahora en revisión en Chrome Web Store. Este botón se abre el día de la aprobación. Si compras Pro ahora, tu clave te espera en el portal de clientes de Polar.",
     s2PdSonBaslik: "No te pierdas ningún cambio",
     s2PdSonAlt: "Empieza gratis: vigila hasta 5 páginas. Para páginas ilimitadas y comprobación cada minuto, Pro es un pago único, de por vida.",
+    s2PdPmaBag: "¿Buscas un sustituto de Page Monitor? →",
     s2tPdBaslik: "Peekdrop — alertas de cambios de página y bajadas de precio",
     s2tPdAciklama: "Vigila una página o una sección y te avisa cuando cambia el texto o baja un precio. Las comprobaciones se hacen en tu navegador; sin cuenta ni servidor.",
     s2GeriMagaza: "← Volver a la tienda",
@@ -1968,6 +1971,7 @@ const TRANSLATIONS = {
     s2PdKurBekle: "Peekdrop ist gerade in der Prüfung im Chrome Web Store. Dieser Button öffnet sich am Tag der Freigabe. Wenn du Pro jetzt kaufst, wartet dein Schlüssel im Polar-Kundenportal.",
     s2PdSonBaslik: "Keine Änderung verpassen",
     s2PdSonAlt: "Starte kostenlos: bis zu 5 Seiten. Für unbegrenzte Seiten und Prüfung jede Minute ist Pro eine Einmalzahlung, lebenslang.",
+    s2PdPmaBag: "Suchst du einen Ersatz für Page Monitor? →",
     s2tPdBaslik: "Peekdrop — Seitenänderungs- und Preisalarme",
     s2tPdAciklama: "Überwacht eine Seite oder einen Abschnitt und benachrichtigt dich bei Textänderung oder Preisfall. Die Prüfungen laufen im Browser; kein Konto, kein Server.",
     s2GeriMagaza: "← Zurück zum Shop",
@@ -2238,7 +2242,16 @@ const TRANSLATIONS = {
   }
 };
 
-let currentLang = localStorage.getItem('suite_lang') || 'tr';
+// Sabit dilli sayfa (<html data-sabit-dil="en">, ör. /store/peekdrop/page-monitor-alternative/): içerik o dilde durağandır;
+// ortak parçalar (üst çubuk, sepet, ödeme) da o dilde açılır ve ziyaretçinin kayıtlı dil seçimi (suite_lang) değişmez.
+const SABIT_DIL = (function () {
+  try {
+    const kok = typeof document !== 'undefined' && document.documentElement;
+    const dil = kok && typeof kok.getAttribute === 'function' ? kok.getAttribute('data-sabit-dil') : null;
+    return dil && TRANSLATIONS[dil] ? dil : null;
+  } catch (e) { return null; }
+})();
+let currentLang = SABIT_DIL || localStorage.getItem('suite_lang') || 'tr';
 
 function t(key) {
   const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.tr;
@@ -2246,9 +2259,10 @@ function t(key) {
 }
 
 function applyLanguage(lang) {
+  if (SABIT_DIL) lang = SABIT_DIL;
   if (!TRANSLATIONS[lang]) lang = 'tr';
   currentLang = lang;
-  localStorage.setItem('suite_lang', lang);
+  if (!SABIT_DIL) localStorage.setItem('suite_lang', lang);
   // CSS text-transform büyük harfi sayfa diline göre yapar: 'tr' kalırsa İngilizce metinde 'PRİVACY' çıkar.
   document.documentElement.lang = lang;
 

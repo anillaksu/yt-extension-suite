@@ -254,6 +254,11 @@ span.dugme.inceleme:hover { transform: none; }
 .price-cart svg { width: 18px; height: 18px; }
 .card-actions { display: grid; gap: 8px; }
 .card-actions .btn-primary { order: -1; }
+/* Ücretsiz kurulum (CWS) satın almadan önce görünür. */
+.card-actions .cws-ucretsiz { order: -2; }
+.card-ek-bag { display: inline-block; margin: 4px 0 14px; font-size: 14px; color: var(--vurgu-acik); }
+.kahraman .ek-bag { margin-top: 14px; font-size: 14px; }
+.kahraman .ek-bag a { color: var(--vurgu-acik); }
 
 .tablo-kap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--cizgi); background: rgba(29, 26, 22, .7); }
 .tablo { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 14.5px; }

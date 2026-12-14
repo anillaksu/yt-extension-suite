@@ -1,6 +1,9 @@
 // Yeni site metinleri (s2*) → i18n.js'in 4 dil bloğuna. Sıra: [tr, en, es, de]. Tekrar çalıştırılabilir.
 import fs from 'node:fs';
-const DOSYA = 'C:\\Users\\anil\\yt-extension-suite\\i18n.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+// i18n.js bu betiğin bir üst klasöründe (dizüstünde C:\Users\anil\yt-extension-suite).
+const DOSYA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'i18n.js');
 const V = '<em class="vurgu">', VK = '</em>';
 const M = {
   // --- Ortak: üst çubuk, alt bilgi ---
@@ -306,6 +309,7 @@ const M = {
   s2PdKurBekle: ['Peekdrop şu an Chrome Web Store incelemesinde. Onaylandığı gün bu düğme açılır. Pro\'yu şimdi alırsan anahtarın Polar müşteri portalında seni bekler.', 'Peekdrop is in Chrome Web Store review right now. This button opens the day it\'s approved. If you get Pro now, your key waits for you in the Polar customer portal.', 'Peekdrop está ahora en revisión en Chrome Web Store. Este botón se abre el día de la aprobación. Si compras Pro ahora, tu clave te espera en el portal de clientes de Polar.', 'Peekdrop ist gerade in der Prüfung im Chrome Web Store. Dieser Button öffnet sich am Tag der Freigabe. Wenn du Pro jetzt kaufst, wartet dein Schlüssel im Polar-Kundenportal.'],
   s2PdSonBaslik: ['Değişiklikleri kaçırma', 'Don\'t miss a change', 'No te pierdas ningún cambio', 'Keine Änderung verpassen'],
   s2PdSonAlt: ['Ücretsiz başla: 5 sayfaya kadar izle. Sınırsız sayfa ve dakikada bir kontrol için Pro tek ödeme, ömür boyu.', 'Start free: watch up to 5 pages. For unlimited pages and checks every minute, Pro is one payment, for life.', 'Empieza gratis: vigila hasta 5 páginas. Para páginas ilimitadas y comprobación cada minuto, Pro es un pago único, de por vida.', 'Starte kostenlos: bis zu 5 Seiten. Für unbegrenzte Seiten und Prüfung jede Minute ist Pro eine Einmalzahlung, lebenslang.'],
+  s2PdPmaBag: ['Page Monitor eklentisinin yerine mi arıyorsun? →', 'Looking for a Page Monitor replacement? →', '¿Buscas un sustituto de Page Monitor? →', 'Suchst du einen Ersatz für Page Monitor? →'],
   s2tPdBaslik: ['Peekdrop — sayfa değişikliği ve fiyat düşüşü uyarıları', 'Peekdrop — page change and price drop alerts', 'Peekdrop — alertas de cambios de página y bajadas de precio', 'Peekdrop — Seitenänderungs- und Preisalarme'],
   s2tPdAciklama: ['Bir sayfayı ya da bölümünü izler; metin değişince ya da fiyat düşünce bildirim verir. Kontroller tarayıcıda çalışır, hesap ve sunucu yok.', 'Watches a page or one section and notifies you when the text changes or a price drops. Checks run in your browser; no account, no server.', 'Vigila una página o una sección y te avisa cuando cambia el texto o baja un precio. Las comprobaciones se hacen en tu navegador; sin cuenta ni servidor.', 'Überwacht eine Seite oder einen Abschnitt und benachrichtigt dich bei Textänderung oder Preisfall. Die Prüfungen laufen im Browser; kein Konto, kein Server.'],
 

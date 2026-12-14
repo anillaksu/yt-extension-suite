@@ -17,6 +17,8 @@ const PAGES = [
   'store.html',
   'screen-pdf-capture/index.html',
   'zen-cinema-pro/index.html',
+  'peekdrop/index.html',
+  'peekdrop/page-monitor-alternative/index.html',
   'privacy/index.html',
   'terms/index.html',
   'privacy.html',

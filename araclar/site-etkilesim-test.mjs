@@ -347,13 +347,36 @@ try {
       ok('Peekdrop sayfası: doğrudan buy.polar.sh bağlantısı yok', dogrudan === 0, String(dogrudan));
       const kur = await n.evaluate((adres) => { const a = [...document.querySelectorAll('a[href*="chromewebstore.google.com"]')]; return { cws: a.length, baska: a.filter((x) => x.href !== adres).length, inceleme: document.querySelectorAll('.inceleme').length }; }, cwsKaydi.url);
       ok('Peekdrop sayfası: kurulum yolu CWS yayın durumuyla uyumlu', cwsKaydi.yayinda ? kur.cws >= 1 && kur.baska === 0 && kur.inceleme === 0 : kur.cws === 0 && kur.inceleme >= 1, JSON.stringify({ yayinda: cwsKaydi.yayinda, ...kur }));
-      await n.click('.eylemler button.birincil');
+      await n.click('.kahraman .eylemler button[onclick^="openCheckoutModal"]');
       await bekle(500);
       const pencere = await n.$eval('#checkout-modal', (e) => ({ acik: e.classList.contains('active'), ozet: e.querySelector('#checkout-order-summary').textContent, toplam: e.querySelector('#checkout-total-amount').textContent }));
       ok('Peekdrop: Satın al ödeme penceresini açar, ürün adı ve $9.99', pencere.acik && /Peekdrop Pro/.test(pencere.ozet) && /9\.99/.test(pencere.toplam), JSON.stringify(pencere));
       await n.evaluate(() => { document.getElementById('checkout-email').value = 'a@example.com'; document.getElementById('checkout-terms').checked = true; });
       await Promise.all([n.waitForNavigation(), n.evaluate(() => { setTimeout(submitCheckout, 50); })]);
       ok('Peekdrop: Ödemeye geç Peekdrop Polar bağlantısına gider', odeme.length === 1 && /polar_cl_YSJUCBnx/.test(odeme[0]), odeme.join(' | '));
+    } finally { await baglam.close(); }
+  }
+  // Page Monitor yerine (sabit İngilizce): kayıtlı dil Türkçe olsa da ortak parçalar İngilizce açılır, kayıtlı dil değişmez;
+  // ücretsiz kurulum Peekdrop CWS'ine, Pro düğmesi Peekdrop ödeme penceresine gider.
+  {
+    const baglam = await b.createBrowserContext();
+    try {
+      const n = await baglam.newPage();
+      n.on('pageerror', (e) => hatalar.push(e.message));
+      await n.setRequestInterception(true);
+      n.on('request', (r) => (r.url().startsWith(URL0) ? r.continue() : r.abort()));
+      await n.evaluateOnNewDocument(() => { try { if (!sessionStorage.getItem('pma')) { localStorage.clear(); localStorage.setItem('suite_lang', 'tr'); sessionStorage.setItem('pma', '1'); } } catch (e) {} });
+      await n.goto(URL0 + '/store/peekdrop/page-monitor-alternative/', { waitUntil: 'networkidle2' });
+      const d = await n.evaluate(() => ({ lang: document.documentElement.lang, kayit: localStorage.getItem('suite_lang'), magaza: document.querySelector('.menu a[href="/store/"]').textContent.trim(), secici: !!document.getElementById('lang-switch'), cws: [...document.querySelectorAll('a[href*="chromewebstore.google.com"]')].map((a) => a.href) }));
+      ok('PMA: kayıtlı dil tr iken sayfa ve menü İngilizce, kayıt değişmedi', d.lang === 'en' && d.magaza === 'Store' && d.kayit === 'tr' && !d.secici, JSON.stringify(d));
+      ok('PMA: kurulum bağlantıları yalnız Peekdrop CWS', d.cws.length >= 2 && d.cws.every((u) => u.endsWith('/dcofkachfofmhnnfpbdhalgjkhanmkji')), JSON.stringify(d.cws));
+      await n.click('.kahraman .eylemler button[onclick^="openCheckoutModal"]');
+      await bekle(500);
+      const pencere = await n.$eval('#checkout-modal', (e) => ({ acik: e.classList.contains('active'), ozet: e.querySelector('#checkout-order-summary').textContent, toplam: e.querySelector('#checkout-total-amount').textContent, dugme: document.getElementById('btn-submit-order').textContent.trim() }));
+      ok('PMA: Pro düğmesi Peekdrop Pro ödeme penceresini İngilizce açar ($9.99)', pencere.acik && /Peekdrop Pro/.test(pencere.ozet) && /9\.99/.test(pencere.toplam) && !/[çğışöüİ]/.test(pencere.dugme), JSON.stringify(pencere));
+      await n.goto(URL0 + '/store/', { waitUntil: 'networkidle2' });
+      const sonra = await n.evaluate(() => ({ lang: document.documentElement.lang, kayit: localStorage.getItem('suite_lang') }));
+      ok('PMA sonrası mağaza ziyaretçinin dilinde (tr) açılır', sonra.lang === 'tr' && sonra.kayit === 'tr', JSON.stringify(sonra));
     } finally { await baglam.close(); }
   }
   ok('JS hatası yok', hatalar.length === 0, hatalar.join(' | '));

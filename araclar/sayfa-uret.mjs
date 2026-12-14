@@ -1,13 +1,15 @@
 // Kullanım: node araclar/site-metin.mjs (metinler) → node araclar/sayfa-uret.mjs → node araclar/urun-senkron.mjs
-// forfor.site/store — 6 sayfayı ortak parçalardan üretir (üst çubuk, alt bilgi, sepet/ödeme pencereleri tek kaynak).
+// forfor.site/store — sayfaları ortak parçalardan üretir (üst çubuk, alt bilgi, sepet/ödeme pencereleri tek kaynak).
 // Statik metinler i18n.js'in Türkçesidir; dil değişince i18n.js data-i18n öğelerinin içini değiştirir.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
-import { nitelikKacis } from './metin-esitle.mjs';
+import { fileURLToPath } from 'node:url';
+import { nitelikKacis, esitle } from './metin-esitle.mjs';
 
-const KOK = 'C:\\Users\\anil\\yt-extension-suite';
+// Kök: bu betiğin bir üst klasörü (dizüstünde C:\Users\anil\yt-extension-suite); başka makinede de aynı çıktıyı verir.
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (y) => fs.readFileSync(path.join(KOK, y), 'utf8');
 const hash = (y) => { const b = fs.readFileSync(path.join(KOK, y)); return crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex').slice(0, 8); };
 
@@ -59,20 +61,26 @@ function kur(slug, sinif = 'birincil', simge = true, ekStil = '') {
     : `<a href="#kurulum" class="dugme ${sinif} inceleme"${st}><span data-i18n="s2CwsInceleme">${t('s2CwsInceleme')}</span></a>`;
 }
 
+// Ücretsiz kurulum bağlantısı yalnız CWS'te yayındaysa (mağaza kartı, ana sayfa satırı); yayında değilse hiç çıkmaz.
+const kurVarsa = (slug, sinif, simge = true) => (urun[slug].cws && urun[slug].cws.yayinda ? kur(slug, sinif, simge) : '');
+// Peekdrop'un "Page Monitor yerine" tanıtım sayfası (yalnız İngilizce, sabit dilli).
+const PMA_YOL = '/store/peekdrop/page-monitor-alternative/';
+
 const MARKA_SVG = `<svg class="marka-isaret" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#352E26"/><stop offset="1" stop-color="#16130F"/></linearGradient><radialGradient id="mi" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2C987" stop-opacity=".9"/><stop offset="1" stop-color="#D9A864" stop-opacity="0"/></radialGradient></defs><rect x=".5" y=".5" width="33" height="33" rx="10" fill="url(#mz)" stroke="rgba(255,240,220,.16)"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="7" fill="url(#mi)"/><circle cx="17" cy="22" r="3.2" fill="#D9A864"/></svg>`;
 const FAVICON = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#1F1B16"/><path d="M8.5 22.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="#EEE8DC" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="22" r="3.6" fill="#D9A864"/></svg>`);
 
 // baslik, aciklama: i18n anahtarı (sekme başlığı ve meta açıklama da dile uyar).
-function bas({ baslik, aciklama, k, aktif, ek = '' }) {
+// dil + sabit: sabit dilli sayfa (statik metin o dilde, i18n.js o dili uygular, ziyaretçinin dil seçimi değişmez).
+// sabit = { baslik, aciklama } düz metin; dil seçici gösterilmez.
+function bas({ baslik, aciklama, k, aktif, ek = '', dil = 'tr', sabit = null }) {
   const v = (y) => `${k}${y}?v=${hash(y)}`;
   const menu = [['urunler', '/store/index.html#eklentiler', 's2NavUrunler'], ['zen', '/store/zen-cinema-pro/', null, 'Zen Cinema'], ['cc', '/store/screen-pdf-capture/', null, 'Clean Capture'], ['magaza', '/store/', 's2NavMagaza'], ['lisans', '/store/#lisans', 's2NavLisans']];
   return `<!DOCTYPE html>
-<html lang="tr">
+<html lang="${dil}"${sabit ? ` data-sabit-dil="${dil}"` : ''}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  ${i(baslik, 'title')}
-  <meta name="description" ${nit('content', aciklama)}>
+  ${sabit ? `<title>${sabit.baslik}</title>\n  <meta name="description" content="${nitelikKacis(sabit.aciklama)}">` : `${i(baslik, 'title')}\n  <meta name="description" ${nit('content', aciklama)}>`}
   <meta name="theme-color" content="#12100D">
   <link rel="icon" href="${FAVICON}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,10 +107,10 @@ ${menu.map(([ad, href, key, ad2]) => `        <a href="${href}"${ad === aktif ? 
       </nav>
       <div class="ust-arac">
         <button class="cart-nav-btn" onclick="openCart()" ${nit('aria-label', 's2Sepet')}>${IKON.sepet}<span class="yazi" data-i18n="s2Sepet">${t('s2Sepet')}</span><span class="cart-badge" id="nav-cart-badge" style="display: none;">0</span></button>
-        <select id="lang-switch" class="lang-select-dropdown" onchange="applyLanguage(this.value)" aria-label="Dil / Language">
+${sabit ? '' : `        <select id="lang-switch" class="lang-select-dropdown" onchange="applyLanguage(this.value)" aria-label="Dil / Language">
           <option value="tr">TR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option>
         </select>
-        <button class="menu-ac" ${nit('aria-label', 's2Menu')} aria-expanded="false"><span></span></button>
+`}        <button class="menu-ac" ${nit('aria-label', 's2Menu')} aria-expanded="false"><span></span></button>
       </div>
     </div>
   </header>
@@ -262,6 +270,7 @@ function anaSayfa() {
             ${tikli(['s2ZenL1', 's2ZenL2', 's2ZenL3', 's2ZenL4'])}
             <div class="fiyat-satir">
               <div><div class="fiyat" data-urun="yt_accelerator" data-urun-alan="fiyat">${fiyat('yt_accelerator')}</div><div class="fiyat-not" data-i18n="s2OmurBoyu">${t('s2OmurBoyu')}</div></div>
+              ${kurVarsa('yt_accelerator', 'ikincil kucuk', false)}
               <a href="/store/zen-cinema-pro/" class="dugme ikincil kucuk"><span data-i18n="s2Incele">${t('s2Incele')}</span>${ok}</a>
               <button onclick="openCheckoutModal('yt_accelerator')" class="dugme birincil kucuk" data-i18n="s2SatinAl">${t('s2SatinAl')}</button>
             </div>
@@ -276,6 +285,7 @@ function anaSayfa() {
             ${tikli(['s2CcL1', 's2CcL2', 's2CcL3', 's2CcL4'], true)}
             <div class="fiyat-satir">
               <div><div class="fiyat" data-urun="clean_capture" data-urun-alan="fiyat">${fiyat('clean_capture')}</div><div class="fiyat-not" data-i18n="s2OmurBoyu">${t('s2OmurBoyu')}</div></div>
+              ${kurVarsa('clean_capture', 'ikincil kucuk', false)}
               <a href="/store/screen-pdf-capture/" class="dugme ikincil kucuk"><span data-i18n="s2Incele">${t('s2Incele')}</span>${ok}</a>
               <button onclick="openCheckoutModal('clean_capture')" class="dugme birincil kucuk" data-i18n="s2SatinAl">${t('s2SatinAl')}</button>
             </div>
@@ -312,7 +322,7 @@ ${LISANS}
 // ---------------- Mağaza ----------------
 function magaza() {
   const k = '/store/';
-  const kart = ({ slug, logo, ad, tag, ozet, ozellikler, detay, featured }) => `
+  const kart = ({ slug, logo, ad, tag, ozet, ozellikler, detay, featured, ek = '' }) => `
         <div class="product-card${featured ? ' featured' : ''}" data-belir>
           ${featured ? `<div class="badge-featured" data-i18n="s2EnIyi">${t('s2EnIyi')}</div>` : ''}
           <div class="card-logo${logo.length > 1 ? ' card-logo-paket' : ''}">${logo.map((l) => `<img src="${k}assets/logos/${l}.png" alt="" width="58" height="58" decoding="async">`).join('')}</div>
@@ -320,12 +330,13 @@ function magaza() {
           ${i(tag, 'div', 'class="card-tagline"').replace(`<div data-i18n="${tag}" class="card-tagline">`, `<div class="card-tagline" data-i18n="${tag}">`)}
           ${urun[slug].surum ? `<div class="card-meta"><span class="meta-pill" data-urun="${slug}" data-urun-alan="surum">${surum(slug)}</span><span class="meta-pill" data-urun="${slug}" data-urun-alan="guncelleme">${tarih(slug)}</span></div>` : ''}
           <p class="card-desc" data-i18n="${ozet}">${t(ozet)}</p>
-          <ul class="feature-list">${ozellikler.map((o) => `<li data-i18n="${o}">${t(o)}</li>`).join('')}</ul>
+          <ul class="feature-list">${ozellikler.map((o) => `<li data-i18n="${o}">${t(o)}</li>`).join('')}</ul>${ek}
           <div class="price-box">
             <div><div class="price-amount" data-urun="${slug}" data-urun-alan="fiyat">${fiyat(slug)}</div><div class="price-period" data-i18n="${featured ? 's2PaketFiyatNot' : 's2OmurBoyu'}">${t(featured ? 's2PaketFiyatNot' : 's2OmurBoyu')}</div></div>
             ${sepetDugme(slug)}
           </div>
           <div class="card-actions">
+            ${kurVarsa(slug, 'ikincil cws-ucretsiz')}
             <button onclick="openCheckoutModal('${slug}')" class="btn-primary" data-i18n="s2SatinAl">${t('s2SatinAl')}</button>
             ${detay ? `<a href="${detay}" class="btn-secondary" data-i18n="s2Incele">${t('s2Incele')}</a>` : ''}
           </div>
@@ -347,7 +358,7 @@ function magaza() {
     <section class="bolum" style="padding-top: 0;">
       <div class="kap">
         <div class="grid-3">
-        <!-- GEN:PRODUCTS:START -->${kart({ slug: 'yt_accelerator', logo: ['yt_accelerator'], ad: 'Zen Cinema Pro', tag: 's2ZenTag', ozet: 's2ZenOzet', ozellikler: ['s2ZenK1', 's2ZenK2', 's2ZenK3', 's2ZenK4', 's2ZenK5'], detay: '/store/zen-cinema-pro/' })}${kart({ slug: 'clean_capture', logo: ['clean_capture'], ad: 'Clean Capture Pro', tag: 's2CcTag', ozet: 's2CcOzet', ozellikler: ['s2CcK1', 's2CcK2', 's2CcK3', 's2CcK4', 's2CcK5'], detay: '/store/screen-pdf-capture/' })}${kart({ slug: 'bundle_suite', logo: ['yt_accelerator', 'clean_capture'], ad: 'Zen Cinema + Clean Capture', tag: 's2PaketTag', ozet: 's2PaketAlt', ozellikler: ['s2PaketK1', 's2PaketK2', 's2PaketK3', 's2PaketK4'], featured: true })}${kart({ slug: 'peekdrop', logo: ['peekdrop'], ad: 'Peekdrop Pro', tag: 's2PdTag', ozet: 's2PdOzet', ozellikler: ['s2PdK1', 's2PdK2', 's2PdK3', 's2PdK4', 's2PdK5'], detay: '/store/peekdrop/' })}
+        <!-- GEN:PRODUCTS:START -->${kart({ slug: 'yt_accelerator', logo: ['yt_accelerator'], ad: 'Zen Cinema Pro', tag: 's2ZenTag', ozet: 's2ZenOzet', ozellikler: ['s2ZenK1', 's2ZenK2', 's2ZenK3', 's2ZenK4', 's2ZenK5'], detay: '/store/zen-cinema-pro/' })}${kart({ slug: 'clean_capture', logo: ['clean_capture'], ad: 'Clean Capture Pro', tag: 's2CcTag', ozet: 's2CcOzet', ozellikler: ['s2CcK1', 's2CcK2', 's2CcK3', 's2CcK4', 's2CcK5'], detay: '/store/screen-pdf-capture/' })}${kart({ slug: 'bundle_suite', logo: ['yt_accelerator', 'clean_capture'], ad: 'Zen Cinema + Clean Capture', tag: 's2PaketTag', ozet: 's2PaketAlt', ozellikler: ['s2PaketK1', 's2PaketK2', 's2PaketK3', 's2PaketK4'], featured: true })}${kart({ slug: 'peekdrop', logo: ['peekdrop'], ad: 'Peekdrop Pro', tag: 's2PdTag', ozet: 's2PdOzet', ozellikler: ['s2PdK1', 's2PdK2', 's2PdK3', 's2PdK4', 's2PdK5'], detay: '/store/peekdrop/', ek: `\n          <a href="${PMA_YOL}" class="card-ek-bag" data-i18n="s2PdPmaBag">${t('s2PdPmaBag')}</a>` })}
         <!-- GEN:PRODUCTS:END -->
         </div>
       </div>
@@ -416,8 +427,8 @@ function zen() {
           ${i('s2zBaslik', 'h1')}
           ${i('s2zGiris', 'p', 'class="giris"')}
           <div class="eylemler">
-            <button onclick="openCheckoutModal('yt_accelerator')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span> · <b class="dugme-fiyat" data-urun="yt_accelerator" data-urun-alan="fiyat">${fiyat('yt_accelerator')}</b></button>
-            ${kur('yt_accelerator', 'ikincil')}
+            ${kur('yt_accelerator', 'birincil')}
+            <button onclick="openCheckoutModal('yt_accelerator')" class="dugme ikincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span> · <b class="dugme-fiyat" data-urun="yt_accelerator" data-urun-alan="fiyat">${fiyat('yt_accelerator')}</b></button>
           </div>
           <div class="not">${i('s2HubNot3')}${i('s2HubNot2')}${i('s2zNot3')}</div>
         </div>
@@ -519,8 +530,8 @@ function zen() {
           ${i('s2zSonBaslik', 'h2')}
           ${i('s2zSonAlt', 'p')}
           <div class="eylemler">
-            <button onclick="openCheckoutModal('yt_accelerator')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span>${ok}</button>
-            ${kur('yt_accelerator', 'ikincil', false)}
+            ${kur('yt_accelerator', 'birincil', false)}
+            <button onclick="openCheckoutModal('yt_accelerator')" class="dugme ikincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span>${ok}</button>
           </div>
         </div>
       </div>
@@ -655,10 +666,11 @@ function peekdrop() {
           ${i('s2PdBaslik', 'h1')}
           ${i('s2PdGiris', 'p', 'class="giris"')}
           <div class="eylemler">
-            <button onclick="openCheckoutModal('${S}')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span> · <b class="dugme-fiyat" data-urun="${S}" data-urun-alan="fiyat">${fiyat(S)}</b></button>
-            ${kur(S, 'ikincil')}
+            ${kur(S, 'birincil')}
+            <button onclick="openCheckoutModal('${S}')" class="dugme ikincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span> · <b class="dugme-fiyat" data-urun="${S}" data-urun-alan="fiyat">${fiyat(S)}</b></button>
           </div>
           <div class="not">${i('s2HubNot2')}${i('s2PdNot1')}${i('s2zNot3')}</div>
+          <p class="ek-bag"><a href="${PMA_YOL}" data-i18n="s2PdPmaBag">${t('s2PdPmaBag')}</a></p>
         </div>
         ${sahne([`${k}assets/peekdrop/{dil}-2-price.png`, 'Peekdrop'], [`${k}assets/peekdrop/{dil}-1-watch.png`, 'Peekdrop'], '', false, true)}
       </div>
@@ -756,14 +768,224 @@ function peekdrop() {
           ${i('s2PdSonBaslik', 'h2')}
           ${i('s2PdSonAlt', 'p')}
           <div class="eylemler">
-            <button onclick="openCheckoutModal('${S}')" class="dugme birincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span>${ok}</button>
-            ${kur(S, 'ikincil', false)}
+            ${kur(S, 'birincil', false)}
+            <button onclick="openCheckoutModal('${S}')" class="dugme ikincil"><span data-i18n="s2SatinAl">${t('s2SatinAl')}</span>${ok}</button>
           </div>
         </div>
       </div>
     </section>
   </main>
 ` + son();
+}
+
+// ---------------- Peekdrop: Page Monitor yerine (İngilizce, sabit dilli tanıtım sayfası) ----------------
+// Arayan kitle: CWS'ten kaldırılan "Page Monitor" eklentisinin kullanıcıları. Yalnız doğrulanmış bilgi yazılır:
+// Peekdrop'un kendi davranışı (eklenti kodu + CWS metni), Page Monitor'ün CWS'ten kaldırıldığı tarih (31.08.2026),
+// Distill ve Visualping için yalnız sitelerindeki aylık fiyat (Aralık 2026). Rakipler hakkında başka iddia yok.
+// Gövde metni düz İngilizcedir (data-i18n yok); ortak parçalar (üst çubuk, sepet, ödeme) üretimde EN sözlüğüyle eşitlenir.
+const RAKIP_AYLIK = 'about $14–15 / month';
+function pdAlternatif() {
+  const k = '/store/';
+  const S = 'peekdrop';
+  const P = cws(S);
+  if (!P.yayinda) throw new Error('Page Monitor sayfası CWS yayını ister: peekdrop yayında değil');
+  const URL = 'https://forfor.site' + PMA_YOL;
+  const pro = fiyat(S);
+  const baslik = 'Page Monitor Alternative for Chrome — Peekdrop';
+  const aciklama = `Page Monitor was removed from the Chrome Web Store. Peekdrop watches pages and prices locally in Chrome: free for 5 pages, Pro is ${pro} once.`;
+  const gorsel = 'https://forfor.site/store/assets/peekdrop/en-1-watch.png';
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Peekdrop',
+    alternateName: 'Peekdrop – Page Change & Price Drop Alerts',
+    description: 'Chrome extension that watches a web page, or one part of it, and notifies you when the text changes or a price drops. Data stays in your browser; no account.',
+    applicationCategory: 'BrowserApplication',
+    operatingSystem: 'Google Chrome',
+    url: URL,
+    downloadUrl: P.url,
+    installUrl: P.url,
+    image: 'https://forfor.site/store/assets/logos/peekdrop.png',
+    screenshot: gorsel,
+    softwareVersion: urun[S].surum,
+    inLanguage: ['en', 'tr', 'es', 'de'],
+    publisher: { '@type': 'Organization', name: 'Anıl Aksu Studio', url: 'https://forfor.site/store/' },
+    offers: [
+      { '@type': 'Offer', name: 'Peekdrop (free: up to 5 pages)', price: '0', priceCurrency: 'USD', url: P.url },
+      { '@type': 'Offer', name: 'Peekdrop Pro (one-time payment, lifetime license)', price: urun[S].fiyat.usd.toFixed(2), priceCurrency: 'USD', url: URL + '#pro' }
+    ]
+  };
+  const ek = `
+  <link rel="canonical" href="${URL}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Anıl Aksu Studio">
+  <meta property="og:title" content="${nitelikKacis(baslik)}">
+  <meta property="og:description" content="${nitelikKacis(aciklama)}">
+  <meta property="og:url" content="${URL}">
+  <meta property="og:image" content="${gorsel}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="800">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  const kartD = (ikon, b, m) => `<article class="kart" data-belir><div class="simge-kutu">${ikon}</div><h3>${b}</h3><p>${m}</p></article>`;
+  const proDugme = (metin) => `<button onclick="openCheckoutModal('${S}')" class="dugme ikincil">${metin}</button>`;
+  const satir = (ad, ...h) => `<tr><td>${ad}</td>${h.map((x) => x === true ? '<td class="var">✓</td>' : x === false ? '<td class="yok">—</td>' : `<td>${x}</td>`).join('')}</tr>`;
+  const sss = [
+    ['Is Peekdrop free?', `Yes. The free version watches up to 5 pages, checked every 30 minutes or less often, and it does not expire. Pro (${pro}, one payment) adds unlimited pages and checks as often as every minute.`],
+    ['Can I import my Page Monitor list?', 'No. Peekdrop has no importer. Open each page you used to watch and add it again from the Peekdrop icon; it takes a few seconds per page.'],
+    ['Is Pro a subscription?', `No. Pro is a single payment of ${pro} for a lifetime license. One key works in up to 3 of your browsers. Payment is handled by Polar, our payment provider; you do not need an account.`],
+    ['Does Peekdrop see prices that a page loads with JavaScript?', 'No. Peekdrop reads the page as the server sends it, so prices that appear later through JavaScript are not visible. When it cannot find the part you picked, Peekdrop tells you.'],
+    ['Can it watch pages that need a sign-in?', 'No. Pages are fetched without your cookies on purpose, so pages behind a sign-in cannot be watched.'],
+    ['Do checks run when Chrome is closed?', 'No. Checks run in the background while Chrome is open.'],
+    ['What leaves my device?', 'Only the Pro license check, sent to Polar, and only if you enter a key. Your watched pages, prices and history stay in your browser.'],
+    ['Which languages does it support?', 'English, Turkish, Spanish and German.']
+  ];
+  return bas({ baslik: 's2tPdBaslik', aciklama: 's2tPdAciklama', k, aktif: '', ek, dil: 'en', sabit: { baslik, aciklama } }) + `
+  <main>
+    <section class="kahraman">
+      <div class="kap">
+        <div>
+          <img class="urun-kahraman-simge" src="${k}assets/logos/${S}.png" alt="Peekdrop" width="84" height="84">
+          <span class="etiket">Page Monitor alternative</span>
+          <h1>Page Monitor was removed. Keep watching your pages with <em class="vurgu">Peekdrop</em>.</h1>
+          <p class="giris">Page Monitor was removed from the Chrome Web Store on 31 August 2026. Peekdrop is a Chrome extension that watches a web page, or just one part of it, and notifies you when the text really changes or a price drops. Free for up to 5 pages; Pro is one payment of ${pro}, for life.</p>
+          <div class="eylemler">
+            ${kur(S, 'birincil')}
+            ${proDugme(`Get Pro · <b class="dugme-fiyat">${pro}</b>`)}
+          </div>
+          <div class="not"><span>No account</span><span>Data stays in your browser</span><span>No subscription</span></div>
+        </div>
+        ${sahne([`${k}assets/peekdrop/en-2-price.png`, 'Peekdrop price mode'], [`${k}assets/peekdrop/en-1-watch.png`, 'Peekdrop watch list'], '')}
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="kap">
+        <div class="bolum-bas" data-belir>
+          <span class="etiket">What it does</span>
+          <h2>Know when a page changes, without checking it yourself.</h2>
+        </div>
+        <div class="izgara iki">
+          ${kartD(IKON.hedef, 'Watch a page or one part of it', 'Add the page you are on, or press “Pick on page” and click the exact part you care about: a price, a stock line, an announcement.')}
+          ${kartD(IKON.not, 'Price drop alerts', 'Price mode alerts you when a price drops, or when it goes below the value you set. It reads formats like 1,299.90 and 1.299,90.')}
+          ${kartD(IKON.yorum, 'See what changed', 'A notification, a counter on the toolbar icon and a history page that shows the old and new text side by side.')}
+          ${kartD(IKON.kalkan, 'Private by design', 'Your watch list, prices and history are stored only in your browser. No account, no server of ours, no analytics.')}
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket">Switching from Page Monitor</span>
+          <h2>Three steps, a few seconds per page.</h2>
+        </div>
+        <div class="kart" data-belir style="padding: clamp(24px, 4vw, 40px);">
+          <ol class="tikli" style="list-style: none;">
+            <li>Add Peekdrop to Chrome from the Chrome Web Store. It is free.</li>
+            <li>Open a page you used to watch, click the Peekdrop icon and add it: the whole page, or the part you pick on the page.</li>
+            <li>Chrome asks for access to that one site. Allow it, and Peekdrop checks the page in the background while Chrome is open.</li>
+          </ol>
+          <p class="fiyat-not" style="margin-top: 14px;">Peekdrop does not import Page Monitor's list; add each page again.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili" id="pro">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket">Free vs Pro</span>
+          <h2>Start free. Pay once if you need more.</h2>
+        </div>
+        <div class="tablo-kap" data-belir>
+          <table class="tablo">
+            <thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead>
+            <tbody>
+              ${satir('Watched pages', 'Up to 5', 'Unlimited')}
+              ${satir('How often pages are checked', 'Every 30 minutes or less often', 'As often as every minute')}
+              ${satir('Whole page or one part of it', true, true)}
+              ${satir('Price drop and target price alerts', true, true)}
+              ${satir('Notification, toolbar counter and history', true, true)}
+              ${satir('Browsers per license key', false, 'Up to 3')}
+              ${satir('Price', '$0', `${pro} once, lifetime`)}
+            </tbody>
+          </table>
+        </div>
+        <div class="eylemler" style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px;">
+          ${kur(S, 'birincil')}
+          ${proDugme(`Buy Pro · <b class="dugme-fiyat">${pro}</b>`)}
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket">Price comparison</span>
+          <h2>What it costs, side by side.</h2>
+        </div>
+        <div class="tablo-kap" data-belir>
+          <table class="tablo">
+            <thead><tr><th></th><th>Peekdrop</th><th>Page Monitor <small>(removed from Chrome Web Store on 31 Aug 2026)</small></th><th>Distill</th><th>Visualping</th></tr></thead>
+            <tbody>
+              ${satir('Price', `Free for 5 pages; Pro ${pro}`, 'No longer available to install', RAKIP_AYLIK, RAKIP_AYLIK)}
+              ${satir('12 months', `${pro} once`, false, 'about $168–180 (12 × monthly)', 'about $168–180 (12 × monthly)')}
+            </tbody>
+          </table>
+        </div>
+        <p class="fiyat-not" style="margin-top: 14px;">Distill and Visualping prices are monthly prices as listed on their sites in Dec 2026; check their sites for current plans. This table compares price only.</p>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket">Privacy</span>
+          <h2>Your pages stay on your device.</h2>
+        </div>
+        <ul class="tikli" data-belir>
+          <li>Watched addresses, page text, prices and history are stored only in your browser.</li>
+          <li>Peekdrop asks for access to a site only when you add that site, one site at a time. No site access is granted at install.</li>
+          <li>The only request that does not go to a page you chose is the Pro license check with Polar, and only if you enter a key.</li>
+          <li>No account, no sign-up, no analytics.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bolum cizgili">
+      <div class="dar">
+        <div class="bolum-bas orta" data-belir>
+          <span class="etiket">FAQ</span>
+          <h2>Questions from Page Monitor users</h2>
+        </div>
+        <div class="sss" data-belir>
+          ${sss.map(([s, c], n) => `<details${n ? '' : ' open'}><summary>${s}</summary><p>${c}</p></details>`).join('\n          ')}
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum">
+      <div class="kap">
+        <div class="son-cagri" data-belir>
+          <h2>Start watching in a minute</h2>
+          <p>Free for up to 5 pages. Pro is ${pro} once, for life. <a href="${k}peekdrop/">More about Peekdrop</a></p>
+          <div class="eylemler">
+            ${kur(S, 'birincil', false)}
+            ${proDugme(`Get Pro${ok}`)}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+` + son();
+}
+
+// Sabit dilli sayfa: ortak parçaların statik metni (Türkçe) o dilin sözlüğüyle eşitlenir. İç içe atlanan öğe olursa durur.
+function sabitDil(html, dil) {
+  const { yeni, atlanan } = esitle(html, ctx.T[dil]);
+  if (atlanan.length) throw new Error(`sabit dil (${dil}) eşitlenemedi: ${atlanan.join(', ')}`);
+  return yeni;
 }
 
 // ---------------- Yasal sayfalar: gövde eski dosyadan alınır, satır içi stiller temizlenir ----------------
@@ -791,7 +1013,9 @@ const CIKTI = {
   'store.html': magaza(),
   'zen-cinema-pro/index.html': zen(),
   'screen-pdf-capture/index.html': cc(),
-  'peekdrop/index.html': peekdrop()
+  'peekdrop/index.html': peekdrop(),
+  // Sabit dilli: metin-esitle SAYFALAR'da yok (o liste Türkçeye eşitler); fiyat değişince bu betik yeniden çalışır.
+  'peekdrop/page-monitor-alternative/index.html': sabitDil(pdAlternatif(), 'en')
 };
 // Yasal sayfalar: tek kaynak D:\extension\legal (gizlilik.html, kosullar.html).
 const YASAL = process.env.YASAL_KAYNAK || 'D:\\extension\\legal';
@@ -799,6 +1023,7 @@ for (const [y, b, dosya] of [['privacy/index.html', 's2tGizlilik', 'gizlilik.htm
   CIKTI[y] = yasal(fs.readFileSync(path.join(YASAL, dosya), 'utf8'), b, '/store/');
 }
 for (const [y, h] of Object.entries(CIKTI)) {
+  fs.mkdirSync(path.dirname(path.join(KOK, y)), { recursive: true });
   fs.writeFileSync(path.join(KOK, y), h, 'utf8');
   console.log(`${y.padEnd(32)} ${(h.length / 1024).toFixed(1)} KB`);
 }
