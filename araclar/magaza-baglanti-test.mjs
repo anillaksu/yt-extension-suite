@@ -100,7 +100,7 @@ ok('peekdrop/index.html: Page Monitor sayfasına bağlantı', /href="\/store\/pe
   const pro = `$${urun.peekdrop.fiyat.usd.toFixed(2)}`;
   ok('PMA: görünen Pro fiyatı urunler.json ile aynı, başka $9.x fiyat yok', govde.includes(pro) && (govde.match(/\$\d+\.\d\d/g) || []).every((f) => f === pro || f === '$0.00' /* sepet toplamı yer tutucusu */), JSON.stringify([...new Set(govde.match(/\$\d+\.\d\d/g))]));
   ok('PMA: Page Monitor kaldırılma tarihi (31 Aug 2026)', /removed from (the )?Chrome Web Store on 31 Aug(ust)? 2026/.test(govde));
-  ok('PMA: rakip fiyatı kaynak notuyla (as listed on their sites in Dec 2026)', /Distill/.test(govde) && /Visualping/.test(govde) && /as listed on their sites in Dec 2026/.test(govde) && /\$14–15/.test(govde));
+  ok('PMA: rakip fiyatı kaynak notuyla (TechRadar 2025)', /Distill/.test(govde) && /Visualping/.test(govde) && /TechRadar reviews \(2025\)/.test(govde) && /from \$12 \/ month/.test(govde) && /from \$10 \/ month/.test(govde) && !/\$14–15/.test(govde));
   ok('PMA: ücretsiz katman doğru (5 sayfa, 30 dakika)', /up to 5 pages/i.test(govde) && /30 minutes/.test(govde));
   ok('PMA: SSS en az 5 soru', (html.match(/<details/g) || []).length >= 5);
   ok('PMA: dil seçici yok (sabit dil)', !html.includes('id="lang-switch"'));

@@ -783,7 +783,8 @@ function peekdrop() {
 // Peekdrop'un kendi davranışı (eklenti kodu + CWS metni), Page Monitor'ün CWS'ten kaldırıldığı tarih (31.08.2026),
 // Distill ve Visualping için yalnız sitelerindeki aylık fiyat (Aralık 2026). Rakipler hakkında başka iddia yok.
 // Gövde metni düz İngilizcedir (data-i18n yok); ortak parçalar (üst çubuk, sepet, ödeme) üretimde EN sözlüğüyle eşitlenir.
-const RAKIP_AYLIK = 'about $14–15 / month';
+const RAKIP_DISTILL = 'paid plans from $12 / month';
+const RAKIP_VISUALPING = 'paid plans from $10 / month';
 function pdAlternatif() {
   const k = '/store/';
   const S = 'peekdrop';
@@ -929,12 +930,12 @@ function pdAlternatif() {
           <table class="tablo">
             <thead><tr><th></th><th>Peekdrop</th><th>Page Monitor <small>(removed from Chrome Web Store on 31 Aug 2026)</small></th><th>Distill</th><th>Visualping</th></tr></thead>
             <tbody>
-              ${satir('Price', `Free for 5 pages; Pro ${pro}`, 'No longer available to install', RAKIP_AYLIK, RAKIP_AYLIK)}
+              ${satir('Price', `Free for 5 pages; Pro ${pro}`, 'No longer available to install', RAKIP_DISTILL, RAKIP_VISUALPING)}
               ${satir('12 months', `${pro} once`, false, 'about $168–180 (12 × monthly)', 'about $168–180 (12 × monthly)')}
             </tbody>
           </table>
         </div>
-        <p class="fiyat-not" style="margin-top: 14px;">Distill and Visualping prices are monthly prices as listed on their sites in Dec 2026; check their sites for current plans. This table compares price only.</p>
+        <p class="fiyat-not" style="margin-top: 14px;">Distill and Visualping prices are their lowest paid monthly plans as reported in TechRadar reviews (2025); check their sites for current plans. This table compares price only.</p>
       </div>
     </section>
 
