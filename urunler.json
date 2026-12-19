@@ -12,21 +12,20 @@
         "url": "https://chromewebstore.google.com/detail/jipjbbmkfedkaaecnfmnfigdjildnmek",
         "yayinda": true
       },
-      "surum": "1.3.1",
-      "son_guncelleme": "2026-12-02",
+      "surum": "1.3.2",
+      "son_guncelleme": "2026-12-17",
       "manifest_surum": "1.3.1",
       "son_notlar": {
-        "surum": "1.3.1",
-        "yayin_tarihi": "2026-12-02",
+        "surum": "1.3.2",
+        "yayin_tarihi": "2026-12-17",
         "ozet": {
-          "tr": "Defterdeki eski videolarda bayat kalan başlıklar, video açılıp sayfa başlığı doğrulanınca düzelir.",
-          "en": "Stale titles on older notebook entries are fixed once the video opens and its page title is verified."
+          "tr": "Mağaza başlığı ve kısa açıklama güncellendi.",
+          "en": "Store title and short description updated."
         },
         "degisiklikler": [
-          "Eski sürümlerin bayat başlıkla yazdığı defter, video açılıp sayfa başlığı doğrulanınca düzelir; kayıt sayısı ve ücretsiz video hakkı değişmez",
-          "Yeni izin ve ağ isteği yok; düzeltme yalnız tarayıcıdaki yerel defterde yapılır"
+          "Mağaza başlığı ve kısa açıklama güncellendi (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-1/",
+        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-2/",
         "tum_notlar": "https://forfor.site/surumler/#zen-cinema"
       },
       "logo": "assets/logos/yt_accelerator.png"
@@ -42,20 +41,20 @@
         "url": "https://chromewebstore.google.com/detail/flmplfhmicdkkanjojbmgjjmmcmfaalh",
         "yayinda": true
       },
-      "surum": "1.2.4",
-      "son_guncelleme": "2026-12-05",
+      "surum": "1.2.5",
+      "son_guncelleme": "2026-12-17",
       "manifest_surum": "1.2.4",
       "son_notlar": {
-        "surum": "1.2.4",
-        "yayin_tarihi": "2026-12-05",
+        "surum": "1.2.5",
+        "yayin_tarihi": "2026-12-17",
         "ozet": {
-          "tr": "Öğe seçicideki rozet ipucu artık tarayıcı diline göre Türkçe, İngilizce, İspanyolca ya da Almanca görünür.",
-          "en": "The element picker hint now follows the browser language: Turkish, English, Spanish or German."
+          "tr": "Mağaza başlığı ve kısa açıklama güncellendi.",
+          "en": "Store title and short description updated."
         },
         "degisiklikler": [
-          "Öğe seçicide öğenin üstünde çıkan 'tıkla yakala, Esc ile vazgeç' ipucu artık tarayıcı diline uyar (Türkçe, İngilizce, İspanyolca, Almanca); önceden her dilde İngilizceydi"
+          "Mağaza başlığı ve kısa açıklama güncellendi (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-4/",
+        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-5/",
         "tum_notlar": "https://forfor.site/surumler/#clean-capture"
       },
       "logo": "assets/logos/clean_capture.png"
@@ -79,22 +78,20 @@
         "url": "https://chromewebstore.google.com/detail/dcofkachfofmhnnfpbdhalgjkhanmkji",
         "yayinda": true
       },
-      "surum": "0.1.1",
-      "son_guncelleme": "2026-12-11",
+      "surum": "0.1.2",
+      "son_guncelleme": "2026-12-17",
       "manifest_surum": "0.1.1",
       "son_notlar": {
-        "surum": "0.1.1",
-        "yayin_tarihi": "2026-12-11",
+        "surum": "0.1.2",
+        "yayin_tarihi": "2026-12-17",
         "ozet": {
-          "tr": "Peekdrop 0.1.1: yenilenen mağaza metinleri, ilk uyarıdan sonra tek seferlik puan satırı ve okunur açılır pencere.",
-          "en": "Peekdrop 0.1.1: refreshed store listing, a one-time rating prompt after the first alert, and a more readable popup."
+          "tr": "Mağaza kısa açıklaması güncellendi.",
+          "en": "Store short description updated."
         },
         "degisiklikler": [
-          "Mağaza başlığı ve açıklaması yenilendi (en, tr, de, es)",
-          "İlk gerçek uyarıdan sonra tek seferlik, sade puan satırı (ödül ve indirim yok)",
-          "Açılır pencerede küçük yazılar okunur boyuta çıkarıldı, klavye odak halkası eklendi"
+          "Mağaza kısa açıklaması güncellendi (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-1/",
+        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-2/",
         "tum_notlar": "https://forfor.site/surumler/#peekdrop"
       },
       "logo": "assets/logos/peekdrop.png"
