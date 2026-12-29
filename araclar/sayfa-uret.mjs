@@ -1022,8 +1022,26 @@ const CIKTI = {
 };
 // Yasal sayfalar: tek kaynak D:\extension\legal (gizlilik.html, kosullar.html).
 const YASAL = process.env.YASAL_KAYNAK || 'D:\\extension\\legal';
+// Kaynak depodaki sayfadan eski olamaz: yayındaki metin geriye gitmesin. Denetim yazma döngüsünden önce biter.
+// Sürüm damgası okunamazsa da durur. Sayfa henüz yoksa (ilk üretim) karşılaştırılacak şey yoktur.
+function yasalSurum(html, yol) {
+  const m = html.replace(/<!--[\s\S]*?-->/g, '').match(/class="fiyat-not"[^>]*>[^<]*Sürüm\s+(\d+(?:\.\d+)*)/);
+  if (!m) throw new Error('yasal sürüm damgası okunamadı: ' + yol);
+  return m[1];
+}
+function geridenMi(kaynakSurum, sayfaSurum) {
+  const x = kaynakSurum.split('.').map(Number), y = sayfaSurum.split('.').map(Number);
+  for (let n = 0; n < Math.max(x.length, y.length); n++) if ((x[n] || 0) !== (y[n] || 0)) return (x[n] || 0) < (y[n] || 0);
+  return false;
+}
 for (const [y, b, dosya] of [['privacy/index.html', 's2tGizlilik', 'gizlilik.html'], ['terms/index.html', 's2tKosul', 'kosullar.html'], ['privacy.html', 's2tGizlilik', 'gizlilik.html'], ['terms.html', 's2tKosul', 'kosullar.html']]) {
-  CIKTI[y] = yasal(fs.readFileSync(path.join(YASAL, dosya), 'utf8'), b, '/store/');
+  const yol = path.join(YASAL, dosya);
+  const kaynak = fs.readFileSync(yol, 'utf8');
+  if (fs.existsSync(path.join(KOK, y))) {
+    const yeni = yasalSurum(kaynak, yol), eski = yasalSurum(oku(y), y);
+    if (geridenMi(yeni, eski)) throw new Error(`yasal kaynak eski: ${yol} Sürüm ${yeni}, depodaki ${y} Sürüm ${eski}. Hiçbir dosya yazılmadı; güncel kaynağı YASAL_KAYNAK ile ver.`);
+  }
+  CIKTI[y] = yasal(kaynak, b, '/store/');
 }
 for (const [y, h] of Object.entries(CIKTI)) {
   fs.mkdirSync(path.dirname(path.join(KOK, y)), { recursive: true });
