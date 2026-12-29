@@ -188,7 +188,7 @@ ekle("catalog.js");
 once = originRefleri();
 const yerel = yerelUcu();
 const yerelKosu = kos();
-dogrula("--yayinla yok: çıkış 0, kirli catalog.js güncellendi, elle ek korundu, commit/push yok", yerelKosu.cikis === 0 && readFileSync(kopyada("catalog.js"), "utf8").includes("31.99") && readFileSync(kopyada("catalog.js"), "utf8").endsWith(EK) && originRefleri() === once && yerelUcu() === yerel, yerelKosu.metin);
+dogrula("--yayinla yok: çıkış 0, kirli catalog.js güncellendi, elle ek korundu, commit/push yok", yerelKosu.cikis === 0 && readFileSync(kopyada("catalog.js"), "utf8").includes("31.99") && readFileSync(kopyada("catalog.js"), "utf8").replace(/\r\n/g, "\n").endsWith(EK.replace(/\r\n/g, "\n")) && originRefleri() === once && yerelUcu() === yerel, yerelKosu.metin);
 
 console.log(kalan ? `${kalan} denetim kaldı · kopya: ${KOPYA}` : `tüm denetimler geçti · kopya: ${KOPYA}`);
 process.exitCode = kalan ? 1 : 0;

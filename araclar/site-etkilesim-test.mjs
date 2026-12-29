@@ -2,9 +2,11 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 // Tarayıcı seçimi eklenti testleriyle ortak (kurulu Chrome; başkası için EKLENTI_CHROME).
 import { tarayiciAc } from 'file:///D:/extension/scripts/eklenti-tarayici.mjs';
-const KOK = 'C:\\Users\\anil\\yt-extension-suite';
+// Sınanan ağaç bu betiğin ağacıdır (başka bir kopya değil).
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CIKTI = path.join(process.env.TEMP, 'site-etkilesim'); fs.mkdirSync(CIKTI, { recursive: true });
 const TUR = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const s = http.createServer((q, c) => {

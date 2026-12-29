@@ -3,7 +3,7 @@
 // Statik metinler i18n.js'in Türkçesidir; dil değişince i18n.js data-i18n öğelerinin içini değiştirir.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { nitelikKacis, esitle } from './metin-esitle.mjs';
@@ -11,7 +11,8 @@ import { nitelikKacis, esitle } from './metin-esitle.mjs';
 // Kök: bu betiğin bir üst klasörü (dizüstünde C:\Users\anil\yt-extension-suite); başka makinede de aynı çıktıyı verir.
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (y) => fs.readFileSync(path.join(KOK, y), 'utf8');
-const hash = (y) => { const b = fs.readFileSync(path.join(KOK, y)); return crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex').slice(0, 8); };
+// Yayınlanan blob'un özeti (git satır sonu süzgeci uygulanır), çalışma kopyasının baytları değil.
+const hash = (y) => execFileSync('git', ['hash-object', y], { cwd: KOK, encoding: 'utf8', windowsHide: true }).slice(0, 8);
 
 // Türkçe sözlük: statik metin = tr
 const ctx = { localStorage: { getItem: () => 'tr', setItem() {} }, document: { addEventListener() {}, querySelectorAll: () => [] } };
@@ -840,7 +841,7 @@ function pdAlternatif() {
     ['Does Peekdrop see prices that a page loads with JavaScript?', 'No. Peekdrop reads the page as the server sends it, so prices that appear later through JavaScript are not visible. When it cannot find the part you picked, Peekdrop tells you.'],
     ['Can it watch pages that need a sign-in?', 'No. Pages are fetched without your cookies on purpose, so pages behind a sign-in cannot be watched.'],
     ['Do checks run when Chrome is closed?', 'No. Checks run in the background while Chrome is open.'],
-    ['What leaves my device?', 'Only the Pro license check, sent to Polar, and only if you enter a key. Your watched pages, prices and history stay in your browser.'],
+    ['What leaves my device?', 'Your watched pages, prices and history stay in your browser. Peekdrop requests the pages you add; a Pro key, if you enter one, is checked with Polar. An anonymous usage count (install, Pro offer shown, buy click; product and event name only) is sent to forfor.site: in new versions only if you accept, in older versions on by default. <a href="/store/privacy/#anonim-sayim">Privacy Policy</a>.'],
     ['Which languages does it support?', 'English, Turkish, Spanish and German.']
   ];
   return bas({ baslik: 's2tPdBaslik', aciklama: 's2tPdAciklama', k, aktif: '', ek, dil: 'en', sabit: { baslik, aciklama } }) + `
@@ -872,7 +873,7 @@ function pdAlternatif() {
           ${kartD(IKON.hedef, 'Watch a page or one part of it', 'Add the page you are on, or press “Pick on page” and click the exact part you care about: a price, a stock line, an announcement.')}
           ${kartD(IKON.not, 'Price drop alerts', 'Price mode alerts you when a price drops, or when it goes below the value you set. It reads formats like 1,299.90 and 1.299,90.')}
           ${kartD(IKON.yorum, 'See what changed', 'A notification, a counter on the toolbar icon and a history page that shows the old and new text side by side.')}
-          ${kartD(IKON.kalkan, 'Private by design', 'Your watch list, prices and history are stored only in your browser. No account, no server of ours, no analytics.')}
+          ${kartD(IKON.kalkan, 'Private by design', 'Your watch list, prices and history are stored only in your browser. No account needed. An anonymous usage count (install, Pro offer shown, buy click; product and event name only) is sent to forfor.site: in new versions only if you accept, in older versions on by default. <a href="/store/privacy/#anonim-sayim">Privacy Policy</a>.')}
         </div>
       </div>
     </section>
@@ -949,8 +950,8 @@ function pdAlternatif() {
         <ul class="tikli" data-belir>
           <li>Watched addresses, page text, prices and history are stored only in your browser.</li>
           <li>Peekdrop asks for access to a site only when you add that site, one site at a time. No site access is granted at install.</li>
-          <li>The only request that does not go to a page you chose is the Pro license check with Polar, and only if you enter a key.</li>
-          <li>No account, no sign-up, no analytics.</li>
+          <li>A Pro license key is checked with Polar, and only if you enter one.</li>
+          <li>No account, no sign-up. An anonymous usage count (install, Pro offer shown, buy click; product and event name only) is sent to forfor.site: in new versions only if you accept, in older versions on by default. <a href="/store/privacy/#anonim-sayim">Privacy Policy</a>.</li>
         </ul>
       </div>
     </section>
