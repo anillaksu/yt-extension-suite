@@ -30,7 +30,9 @@ async function deneme(autocrlf) {
   kopyala(BETIK, "araclar/urun-senkron.mjs");
   kopyala(path.join(KOK, "araclar/metin-esitle.mjs"), "araclar/metin-esitle.mjs");
   const { SAYFALAR } = await import(pathToFileURL(kopyada("araclar/metin-esitle.mjs")).href);
-  for (const d of ["i18n.js", "catalog.js", "urunler.json", ...SAYFALAR]) kopyala(path.join(KOK, d), d);
+  for (const d of ["i18n.js", "catalog.js", ...SAYFALAR]) kopyala(path.join(KOK, d), d);
+  // Mağazanın gerçek sürümleri sahte kayıttan yüksek: boş başlanır, yoksa sürüm gerilemesi sigortası koşuyu durdurur.
+  writeFileSync(path.join(KOPYA, "urunler.json"), '{ "urunler": {} }\n');
 
   // Sahte kaynaklar
   const yazDosya = (yol, icerik) => { mkdirSync(path.dirname(yol), { recursive: true }); writeFileSync(yol, icerik); };

@@ -13,7 +13,7 @@
 //     Ön koşul: senkron hedeflerinde yayınlanmayı bekleyen commit'lenmemiş fark yok (ör. bayraksız koşunun çıktısı).
 //     Bu koşunun yazmayacağı kirli hedef şu iki durumda yayını durdurur: yazılacak hiçbir şey yok ya da
 //     o dosyanın commit'teki (HEAD) hali senkrona göre eski. Kendiliğinden yayınlamaz.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -21,17 +21,21 @@ import path from "node:path";
 import { SAYFALAR, turkceSozluk, esitle } from "./metin-esitle.mjs";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const KAYIT = process.env.URUN_KAYIT || "D:/extension/catalog/registry.json";
+// Kayıt ve eklenti kaynakları: URUN_KAYIT / KAYNAK_* verilirse o klasörden (sürüm motoru MAGAZA_ORTAM, sınamalar).
+// Verilmezse kaynak deposunun çalışma ağacından DEĞİL, origin/master'ından okunur: ağaç geride kalabiliyor ve
+// eski sürümü mağazaya geri yazdırıyordu (31.12.2026). Ağaca dokunulmaz; yalnız fetch + blob okuma.
+const KAYNAK_DEPO = process.env.KAYNAK_DEPO || "D:/extension";
+const KAYNAK_DAL = "origin/master";
 
 // Her ürünün GERÇEK kaynak klasörü ve fiyatı içeren i18n anahtarları.
 // Zen Cinema Pro: sinema modu yalnız Desktop\extension'da var (D:\...\zen-cinema eski kopya).
 const URUNLER = {
-  yt_accelerator: { ad: "Zen Cinema Pro", dizin: process.env.KAYNAK_ZEN || "D:/extension/zen-cinema/extension", fiyatAnahtarlari: ["p1Price", "ytBtnBuy"] },
-  clean_capture: { ad: "Clean Full Page & PDF Capture Pro", dizin: process.env.KAYNAK_CAPTURE || "D:/extension/clean-full-page-pdf-capture/extension", fiyatAnahtarlari: ["p2Price", "capBtnBuy"] },
+  yt_accelerator: { ad: "Zen Cinema Pro", dizin: "zen-cinema/extension", ortam: "KAYNAK_ZEN", fiyatAnahtarlari: ["p1Price", "ytBtnBuy"] },
+  clean_capture: { ad: "Clean Full Page & PDF Capture Pro", dizin: "clean-full-page-pdf-capture/extension", ortam: "KAYNAK_CAPTURE", fiyatAnahtarlari: ["p2Price", "capBtnBuy"] },
   bundle_suite: { ad: "Zen Cinema + Clean Capture Bundle", dizin: null, fiyatAnahtarlari: ["bundlePrice"] },
   // bekleyen: registry'de status "pending" (CWS incelemesinde). Sayfa ve satın alma açılır, kurulum düğmesi "incelemede" kalır.
   // catalog.js'i gen-catalog.js yalnız "live" ürünlerle üretir; bekleyen ürünün satın alma girdisi buradan eklenir (aşağıda 3. adım).
-  peekdrop: { ad: "Peekdrop Pro", dizin: process.env.KAYNAK_PEEKDROP || "D:/extension/page-change-watch/extension", fiyatAnahtarlari: [], bekleyen: true, nameKey: "s2PdAd" },
+  peekdrop: { ad: "Peekdrop Pro", dizin: "page-change-watch/extension", ortam: "KAYNAK_PEEKDROP", fiyatAnahtarlari: [], bekleyen: true, nameKey: "s2PdAd" },
 };
 
 const arg = new Set(process.argv.slice(2));
@@ -130,19 +134,45 @@ function fiyatiDegistir(metin, f) {
   return metin;
 }
 
-const SURUM_KAYDI = JSON.parse(readFileSync(path.join(path.dirname(KAYIT), "surumler.json"), "utf8").replace(/^﻿/, ""));
+// Depodan okuma: ilk ihtiyaçta bir kez fetch. Uyarı stdout'a yazılır (urun-pr.ps1 stderr satırını hata sayar).
+let depoGuncellendi = false;
+function depoGit(...a) {
+  return execFileSync("git", ["-C", KAYNAK_DEPO, ...a], { windowsHide: true, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
+}
+function depodanOku(yol) {
+  if (!depoGuncellendi) {
+    depoGuncellendi = true;
+    try { depoGit("fetch", "-q", "origin"); }
+    catch (e) { console.log(`uyarı: kaynak deposu güncellenemedi, eldeki ${KAYNAK_DAL} okunuyor (sürüm gerilemesi denetimi geçerli): ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
+  }
+  return depoGit("cat-file", "blob", `${KAYNAK_DAL}:${yol}`);
+}
+// Depodaki kaynak dosyası; yoksa null. Depo ya da dal hiç okunamıyorsa hata (boş veriyle devam edilmez).
+function depodaVarsa(yol) {
+  try { return depodanOku(yol); }
+  catch (e) { depoGit("rev-parse", "--verify", "-q", `${KAYNAK_DAL}^{commit}`); return null; } // dosya yok: null; dal yoksa bu satır hata verir
+}
+function klasorOkuyucu(dizin) {
+  return (ad) => (existsSync(path.join(dizin, ad)) ? readFileSync(path.join(dizin, ad)) : null);
+}
+const kaynakOkuyucu = (u) => (process.env[u.ortam] ? klasorOkuyucu(process.env[u.ortam]) : (ad) => depodaVarsa(`${u.dizin}/${ad}`));
+const kayitOku = (ad) => (process.env.URUN_KAYIT
+  ? readFileSync(ad === "registry.json" ? process.env.URUN_KAYIT : path.join(path.dirname(process.env.URUN_KAYIT), ad))
+  : depodanOku(`catalog/${ad}`)).toString("utf8").replace(/^\uFEFF/, "");
+
+const SURUM_KAYDI = JSON.parse(kayitOku("surumler.json"));
 const SURUMLER = SURUM_KAYDI.surumler;
 // Ana sitedeki sürüm notları sayfası (/surumler) kayıttan türer: scripts/surum-motoru.mjs. Bağlantı anchor'ı kayıttaki site_slug.
 const SURUM_NOT_URL = (slug) => `https://forfor.site/surumler/#${SURUM_KAYDI.urunler?.[slug]?.site_slug ?? slug}`;
 const surumKarsilastir = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 
 // 1) Gerçeği topla
-const kayit = JSON.parse(readFileSync(KAYIT, "utf8").replace(/^\uFEFF/, ""));
+const kayit = JSON.parse(kayitOku("registry.json"));
 const veri = { kaynak: "catalog/registry.json + eklenti manifestleri", urunler: {} };
 const bekleyenKatalog = []; // status "pending" ürünlerin catalog.js girdileri
 for (const [slug, u] of Object.entries(URUNLER)) {
   const k = kayit.products.find((p) => p.slug === slug);
-  if (!k && u.bekleyen) { console.error(`uyarı: registry'de bekleyen ürün yok, atlandı: ${slug}`); continue; } // yayın öncesi ürün isteğe bağlıdır; live ürünler zorunlu kalır
+  if (!k && u.bekleyen) { console.log(`uyarı: registry'de bekleyen ürün yok, atlandı: ${slug}`); continue; } // yayın öncesi ürün isteğe bağlıdır; live ürünler zorunlu kalır
   if (!k) throw new Error(`registry'de ürün yok: ${slug}`);
   if (k.status !== "live" && !(u.bekleyen && k.status === "pending")) throw new Error(`ürün canlı değil (${k.status}): ${slug} — mağazada gösterilemez`);
   if (u.bekleyen && !(k.polar?.product_id && k.polar?.price_id && k.polar?.checkout_url)) throw new Error(`bekleyen ürünün Polar kaydı eksik: ${slug}`);
@@ -150,8 +180,10 @@ for (const [slug, u] of Object.entries(URUNLER)) {
   // Kurulum yolu tek: Chrome Web Store. yayinda=false iken mağaza düğmesi "incelemede" der, tıklanmaz (zip verilmez).
   if (k.cws?.item_id) kayitUrun.cws = { url: `https://chromewebstore.google.com/detail/${k.cws.item_id}`, yayinda: k.cws.status === "published" };
   if (u.dizin) {
-    if (!existsSync(path.join(u.dizin, "manifest.json"))) throw new Error(`kaynak bulunamadı: ${u.dizin}`);
-    const m = JSON.parse(readFileSync(path.join(u.dizin, "manifest.json"), "utf8").replace(/^\uFEFF/, ""));
+    const kaynak = kaynakOkuyucu(u);
+    const manifest = kaynak("manifest.json");
+    if (!manifest) throw new Error(`kaynak bulunamadı: ${process.env[u.ortam] || `${KAYNAK_DEPO} ${KAYNAK_DAL}:${u.dizin}`}`);
+    const m = JSON.parse(manifest.toString("utf8").replace(/^\uFEFF/, ""));
     // Sözleşme §3.4: site yalnız Chrome Web Store'da YAYINDA olan sürümü gösterir (manifest sürümü incelemede olabilir).
     const yayinda = SURUMLER.filter((s) => s.urun === slug && s.durum === "yayinda").sort((a, b) => surumKarsilastir(b.surum, a.surum))[0];
     kayitUrun.surum = yayinda ? yayinda.surum : null;
@@ -162,15 +194,14 @@ for (const [slug, u] of Object.entries(URUNLER)) {
     kayitUrun.son_notlar = yayinda
       ? { surum: yayinda.surum, yayin_tarihi: yayinda.yayin_tarihi ?? yayinda.tarih, ozet: yayinda.ozet, degisiklikler: yayinda.degisiklikler ?? [], yazi: yayinda.blog ? `https://forfor.site/yazilar/${yayinda.blog}/` : null, tum_notlar: SURUM_NOT_URL(slug) }
       : null;
-    const ikon = path.join(u.dizin, "icons", "icon128.png");
-    if (existsSync(ikon)) {
+    const yeni = kaynak("icons/icon128.png");
+    if (yeni) {
       const hedef = `assets/logos/${slug}.png`;
       const tam = path.join(KOK, hedef);
-      const yeni = readFileSync(ikon);
       hedefler.set(hedef, (ham) => ozet(ham) !== ozet(yeni));
       if (!existsSync(tam) || ozet(readFileSync(tam)) !== ozet(yeni)) {
         degisen.add(hedef);
-        yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); copyFileSync(ikon, tam); });
+        yazimlar.push(() => { mkdirSync(path.dirname(tam), { recursive: true }); writeFileSync(tam, yeni); });
       }
       kayitUrun.logo = hedef;
     }
@@ -179,6 +210,30 @@ for (const [slug, u] of Object.entries(URUNLER)) {
   if (u.bekleyen) {
     const girdi = { id: k.polar.product_id, slug, productId: k.polar.product_id, nameKey: u.nameKey, icon: k.icon, priceTry: k.price.try, priceUsd: k.price.usd, url: k.portal?.page, polarPriceId: k.polar.price_id, checkoutUrl: k.polar.checkout_url };
     bekleyenKatalog.push(girdi);
+  }
+}
+
+// Sigorta: depodaki urunler.json'dan düşük (ya da kaybolan) sürüm üretildiyse kaynak eskidir; hiçbir şey yazılmaz.
+// Mesaj tek satır ve stdout'ta: urun-pr.ps1 günlüğe bütün olarak yazar, PR açmaz.
+const urunlerYolu = path.join(KOK, "urunler.json");
+if (existsSync(urunlerYolu)) {
+  const coz = (metin) => JSON.parse(metin.replace(/^\uFEFF/, "")).urunler || {};
+  let mevcut;
+  try { mevcut = coz(readFileSync(urunlerYolu, "utf8")); }
+  catch (e) { // elle bozulmuş dosya: ölçüt commit'teki haldir (o da okunamazsa hata)
+    console.log(`uyarı: urunler.json okunamadı, commit'teki haliyle karşılaştırılıyor: ${e.message}`);
+    mevcut = coz(gitHam("cat-file", "blob", "HEAD:urunler.json").toString("utf8"));
+  }
+  const gerileyen = [];
+  for (const [slug, eski] of Object.entries(mevcut)) {
+    for (const alan of ["surum", "manifest_surum"]) {
+      const yeni = veri.urunler[slug]?.[alan];
+      if (eski[alan] && (!yeni || surumKarsilastir(yeni, eski[alan]) < 0)) gerileyen.push(`${slug}.${alan} ${eski[alan]} -> ${yeni || "yok"}`);
+    }
+  }
+  if (gerileyen.length) {
+    console.log(`SÜRÜM GERİLEMESİ: kaynak depodaki urunler.json'dan eski, hiçbir şey yazılmadı: ${gerileyen.join("; ")}`);
+    process.exit(1);
   }
 }
 
