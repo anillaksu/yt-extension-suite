@@ -12,20 +12,23 @@
         "url": "https://chromewebstore.google.com/detail/jipjbbmkfedkaaecnfmnfigdjildnmek",
         "yayinda": true
       },
-      "surum": "1.3.2",
-      "son_guncelleme": "2026-12-17",
-      "manifest_surum": "1.3.1",
+      "surum": "1.3.3",
+      "son_guncelleme": "2026-12-30",
+      "manifest_surum": "1.3.3",
       "son_notlar": {
-        "surum": "1.3.2",
-        "yayin_tarihi": "2026-12-17",
+        "surum": "1.3.3",
+        "yayin_tarihi": "2026-12-30",
         "ozet": {
-          "tr": "Mağaza başlığı ve kısa açıklama güncellendi.",
-          "en": "Store title and short description updated."
+          "tr": "Anonim kullanım sayımı artık varsayılan olarak kapalı; yalnız sen kabul edersen açılır.",
+          "en": "Anonymous usage counting is now off by default; it only turns on if you accept.",
+          "es": "El recuento de uso anónimo ahora está desactivado por defecto; solo se activa si lo aceptas.",
+          "de": "Die anonyme Nutzungszählung ist jetzt standardmäßig aus; sie wird nur eingeschaltet, wenn du zustimmst."
         },
         "degisiklikler": [
-          "Mağaza başlığı ve kısa açıklama güncellendi (dört dilde)."
+          "Anonim kullanım sayımı varsayılan kapalı; yalnız hoş geldin sayfasında ya da açılır pencerede kabul edersen açılır.",
+          "Gizlilik cümleleri netleşti (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-2/",
+        "yazi": "https://forfor.site/yazilar/zen-cinema-1-3-3/",
         "tum_notlar": "https://forfor.site/surumler/#zen-cinema"
       },
       "logo": "assets/logos/yt_accelerator.png"
@@ -41,20 +44,23 @@
         "url": "https://chromewebstore.google.com/detail/flmplfhmicdkkanjojbmgjjmmcmfaalh",
         "yayinda": true
       },
-      "surum": "1.2.5",
-      "son_guncelleme": "2026-12-17",
-      "manifest_surum": "1.2.4",
+      "surum": "1.2.6",
+      "son_guncelleme": "2026-12-30",
+      "manifest_surum": "1.2.6",
       "son_notlar": {
-        "surum": "1.2.5",
-        "yayin_tarihi": "2026-12-17",
+        "surum": "1.2.6",
+        "yayin_tarihi": "2026-12-30",
         "ozet": {
-          "tr": "Mağaza başlığı ve kısa açıklama güncellendi.",
-          "en": "Store title and short description updated."
+          "tr": "Anonim kullanım sayımı artık varsayılan olarak kapalı; yalnız sen kabul edersen açılır.",
+          "en": "Anonymous usage counting is now off by default; it only turns on if you accept.",
+          "es": "El recuento de uso anónimo ahora está desactivado por defecto; solo se activa si lo aceptas.",
+          "de": "Die anonyme Nutzungszählung ist jetzt standardmäßig aus; sie wird nur eingeschaltet, wenn du zustimmst."
         },
         "degisiklikler": [
-          "Mağaza başlığı ve kısa açıklama güncellendi (dört dilde)."
+          "Anonim kullanım sayımı varsayılan kapalı; yalnız hoş geldin sayfasında ya da açılır pencerede kabul edersen açılır.",
+          "Gizlilik cümleleri netleşti (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-5/",
+        "yazi": "https://forfor.site/yazilar/clean-capture-1-2-6/",
         "tum_notlar": "https://forfor.site/surumler/#clean-capture"
       },
       "logo": "assets/logos/clean_capture.png"
@@ -78,20 +84,23 @@
         "url": "https://chromewebstore.google.com/detail/dcofkachfofmhnnfpbdhalgjkhanmkji",
         "yayinda": true
       },
-      "surum": "0.1.2",
-      "son_guncelleme": "2026-12-17",
-      "manifest_surum": "0.1.1",
+      "surum": "0.1.3",
+      "son_guncelleme": "2026-12-30",
+      "manifest_surum": "0.1.3",
       "son_notlar": {
-        "surum": "0.1.2",
-        "yayin_tarihi": "2026-12-17",
+        "surum": "0.1.3",
+        "yayin_tarihi": "2026-12-30",
         "ozet": {
-          "tr": "Mağaza kısa açıklaması güncellendi.",
-          "en": "Store short description updated."
+          "tr": "Anonim kullanım sayımı artık varsayılan olarak kapalı; yalnız sen kabul edersen açılır.",
+          "en": "Anonymous usage counting is now off by default; it only turns on if you accept.",
+          "es": "El recuento de uso anónimo ahora está desactivado por defecto; solo se activa si lo aceptas.",
+          "de": "Die anonyme Nutzungszählung ist jetzt standardmäßig aus; sie wird nur eingeschaltet, wenn du zustimmst."
         },
         "degisiklikler": [
-          "Mağaza kısa açıklaması güncellendi (dört dilde)."
+          "Anonim kullanım sayımı varsayılan kapalı; yalnız hoş geldin sayfasında ya da açılır pencerede kabul edersen açılır.",
+          "Gizlilik cümleleri netleşti (dört dilde)."
         ],
-        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-2/",
+        "yazi": "https://forfor.site/yazilar/peekdrop-0-1-3/",
         "tum_notlar": "https://forfor.site/surumler/#peekdrop"
       },
       "logo": "assets/logos/peekdrop.png"

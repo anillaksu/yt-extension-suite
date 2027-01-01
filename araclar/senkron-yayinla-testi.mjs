@@ -24,7 +24,9 @@ function kopyala(kaynak, goreli) {
 kopyala(BETIK, "araclar/urun-senkron.mjs");
 kopyala(path.join(KOK, "araclar/metin-esitle.mjs"), "araclar/metin-esitle.mjs");
 const { SAYFALAR } = await import(pathToFileURL(path.join(KOPYA, "araclar/metin-esitle.mjs")).href);
-for (const d of ["i18n.js", "catalog.js", "urunler.json", ...SAYFALAR]) kopyala(path.join(KOK, d), d);
+for (const d of ["i18n.js", "catalog.js", ...SAYFALAR]) kopyala(path.join(KOK, d), d);
+// Mağazanın gerçek sürümleri sahte kayıttan yüksek: boş başlanır, yoksa sürüm gerilemesi sigortası koşuyu durdurur.
+writeFileSync(path.join(KOPYA, "urunler.json"), '{ "urunler": {} }\n');
 
 // Sahte kaynaklar
 const json = (yol, v) => { mkdirSync(path.dirname(yol), { recursive: true }); writeFileSync(yol, JSON.stringify(v, null, 2), "utf8"); };
